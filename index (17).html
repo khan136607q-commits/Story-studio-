@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Story Studio</title>
+<meta name="claude:search" content="Story Studio plans and edits videos on a phone. Pick a genre, paste a script to get a beat plan, retention checks and a claim ledger, then import clips, trim, caption, preview and export. Looks like a film editor's marker timeline.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#e8edf1;--surf:#f6f8fa;--ink:#13233a;--mute:#5b6b7e;--line:#c3ced9;--mark:#d4264a;--ok:#1f7a5a;--warn:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101a28;--surf:#17243a;--ink:#e6edf5;--mute:#93a3b7;--line:#2c3d57;--mark:#ff5c7c;--ok:#4cc79a;--warn:#e3b04b}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:clamp(2.2rem,9vw,3.6rem);line-height:.95;margin:.2em 0 .15em;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--mute);margin:0 0 22px;max-width:46ch}
+h2{font-size:1.15rem;margin:30px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--surf);color:var(--ink);padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:10px;padding:12px}
+textarea{min-height:200px;resize:vertical}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.btn{border:0;background:var(--mark);color:#fff;font:inherit;font-weight:600;padding:13px 20px;border-radius:10px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.hint{color:var(--mute);font-size:.9rem;margin-top:6px}
+#out{display:none}
+.curve{background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:10px 10px 4px}
+.tl{position:relative;margin:14px 0 0 8px;padding-left:22px;border-left:3px solid var(--ink)}
+.beat{position:relative;padding:0 0 18px}
+.beat:before{content:"";position:absolute;left:-30px;top:6px;width:14px;height:14px;background:var(--mark);transform:rotate(45deg)}
+.beat b{font-weight:800}.t{color:var(--mute);font-size:.88rem}
+.chk{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:7px}
+.pass{background:var(--ok)}.fail{background:var(--warn)}
+.claim{background:var(--surf);border:1.5px solid var(--line);border-left:6px solid var(--warn);border-radius:10px;padding:12px;margin-bottom:12px}
+.claim.Verified{border-left-color:var(--ok)}.claim.Disputed{border-left-color:var(--mark)}.claim.Interpretation{border-left-color:var(--mute)}
+.claim p{margin:0 0 10px}.claim select,.claim input{margin-top:8px}
+.msg{color:var(--mark);font-size:.88rem;min-height:1.2em}
+.ai{background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:14px;white-space:pre-wrap}
+.rule{border:1.5px dashed var(--mark);border-radius:10px;padding:12px;margin-top:24px;font-size:.92rem}
+@media(prefers-reduced-motion:no-preference){.curve path.l{stroke-dasharray:1200;stroke-dashoffset:1200;animation:d 1.4s ease forwards}@keyframes d{to{stroke-dashoffset:0}}}
+:root{--surf:#fcfdfe;--ink:#0d1a2d;--line:#cdd7e1}
+body{letter-spacing:-.005em}
+main{max-width:760px;padding:14px 16px 80px}
+.ruler{position:relative;height:34px;margin:6px 0 22px;background:linear-gradient(90deg,var(--ink) 1px,transparent 1px) 0 100%/10px 8px repeat-x,linear-gradient(90deg,var(--ink) 1px,transparent 1px) 0 100%/50px 18px repeat-x;border-bottom:2px solid var(--ink);opacity:.9}
+.ruler:after{content:"";position:absolute;left:31%;top:0;bottom:-2px;width:2px;background:var(--mark)}
+.ruler:before{content:"";position:absolute;left:calc(31% - 6px);top:0;border:7px solid transparent;border-top:10px solid var(--mark);border-bottom:0}
+h1{font-size:clamp(2.6rem,12vw,4.4rem);letter-spacing:-.045em;margin:.1em 0 .2em}
+.sub{font-size:1.08rem;line-height:1.5;margin-bottom:30px}
+h2{font-size:.95rem;font-weight:800;letter-spacing:0;margin:34px 0 12px;padding-bottom:8px;border-bottom:1.5px solid var(--ink)}
+.chip{padding:10px 16px;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{box-shadow:inset 0 -3px 0 var(--mark)}
+textarea{min-height:230px;border-radius:14px;padding:16px;line-height:1.6;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(13,26,45,.35)}
+textarea:focus{border-color:var(--ink)}
+.row{margin-top:16px}
+.btn{padding:15px 24px;border-radius:12px;font-weight:700;box-shadow:0 10px 22px -12px var(--mark);transition:transform .12s}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.alt{box-shadow:none}
+#go{flex:1 1 220px}
+#out{background:var(--surf);border:1.5px solid var(--ink);border-radius:20px;padding:4px 20px 22px;margin-top:34px;box-shadow:6px 6px 0 var(--ink)}
+#out>h2:first-child{margin-top:20px}
+.curve{background:var(--bg);border-radius:14px}
+.tl{border-left-width:2px;margin-left:10px}
+.beat{padding-bottom:22px}
+.beat:before{left:-30px;width:12px;height:12px;border-radius:2px}
+.beat b{font-size:1.05rem}
+.t{font-variant-numeric:tabular-nums;font-weight:600;color:var(--mark);margin:1px 0 3px}
+.chk{padding:13px 0}
+.dot{width:14px;height:14px;margin-top:5px}
+.claim{background:var(--bg);border-radius:14px;border-width:0 0 0 6px;padding:14px 16px}
+.claim select,.claim input{background:var(--surf);border-radius:10px;padding:11px 12px}
+.ai{background:var(--bg);border:0;border-radius:14px;line-height:1.65}
+.rule{background:var(--bg);border-radius:14px;border:1.5px dashed var(--mark)}
+
+canvas{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;display:block}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{border:0;background:var(--mark);color:#fff;font:inherit;font-weight:700;padding:13px 20px;border-radius:12px;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.hint{color:var(--mute);font-size:.9rem}
+#st{min-height:1.3em;margin-top:8px;font-weight:600}
+.clip{background:var(--surf);border:1.5px solid var(--line);border-left:6px solid var(--mark);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.clip.on{border-color:var(--ink);border-left-color:var(--mark)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.clip input[type=text]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px;margin-top:8px}
+.clip input[type=range]{width:100%;accent-color:var(--mark)}
+.t{font-variant-numeric:tabular-nums;color:var(--mark);font-weight:600}
+
+.ruler:before{display:none}.ruler:after{left:var(--p,0%)}[hidden]{display:none!important}
+.tabs{display:flex;gap:8px;margin:0 0 4px}.tab{flex:1;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:12px;border-radius:12px;cursor:pointer}
+.tab.on{background:var(--ink);color:var(--bg);box-shadow:inset 0 -3px 0 var(--mark)}.tab:focus-visible{outline:3px solid var(--mark);outline-offset:2px}#rvt{flex:1 1 200px;font:inherit;color:var(--ink);background:var(--surf);border:1.5px solid var(--line);border-radius:12px;padding:12px}#dn{margin-top:12px}#dn p{margin:6px 0;font-size:.92rem}</style><script>
+(()=>{let key="";try{key=localStorage.getItem("gk")||""}catch(e){}
+const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(",")[1]);f.readAsDataURL(b)});
+async function ask(input,o,json){const parts=[{text:typeof input==="string"?input:input.map(m=>m.content).join("\n")}];
+for(const i of o.images||[])parts.push({inline_data:{mime_type:i.type||"image/jpeg",data:await b64(i)}});
+let err;for(const m of["gemini-3.8-flash","gemini-3.5-flash-lite"]){
+const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+m+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{role:"user",parts}],generationConfig:json?{responseMimeType:"application/json"}:{}})});
+if(r.ok){const d=await r.json();return d.candidates[0].content.parts.filter(p=>!p.thought).map(p=>p.text||"").join("")}
+err={code:r.status===429?"rate_limited":"error",message:"Gemini "+r.status};if(r.status===400||r.status===403)break}
+throw err}
+const sample=async(i,o={})=>{const text=await ask(i,o);if(o.onText)o.onText({text,delta:text});return{text}};
+sample.json=async(i,o={})=>JSON.parse((await ask(i,o,true)).replace(/```json|```/g,"").trim());
+sample.limits=async()=>({images:true});
+const downloads={save:async({filename,data})=>{const a=document.createElement("a");a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=filename;document.body.append(a);a.click();a.remove()}};
+window.claude={use:async n=>n==="sample"?(key?sample:null):n==="downloads"?downloads:null};
+addEventListener("DOMContentLoaded",()=>{const btn=document.createElement("button");btn.textContent=key?"AI key: saved (change)":"Add free AI key";btn.style.cssText="display:block;margin:8px auto;padding:10px 16px";
+btn.onclick=()=>{const v=prompt("Paste your Gemini API key. It stays in this browser. Google may use free-tier data. Leave empty to remove.");if(v===null)return;try{localStorage.setItem("gk",v.trim())}catch(e){}location.reload()};
+document.body.prepend(btn)})})();
+</script>
+</head><body><main>
+<div class="ruler" id="rl" aria-hidden="true"></div><h1>Story Studio</h1>
+<p class="sub">Plan the story first, then edit it. Everything stays on your phone.</p>
+<div class="tabs" role="group" aria-label="Sections"><button class="tab on" id="t1">1. Plan</button><button class="tab" id="t2">2. Edit</button></div>
+<section id="p1">
+<h2>1. Genre</h2><div class="chips" id="chips"></div>
+<h2>2. Script</h2>
+<textarea id="s" placeholder="Paste your script or narration here…" aria-label="Script"></textarea>
+<div class="row"><button class="btn" id="go">Build edit plan</button><button class="btn alt" id="ai" hidden>Ask the AI team</button><button class="btn alt" id="cp" hidden>Copy plan</button></div>
+<div class="msg" id="m" role="status"></div>
+<div id="out">
+<h2>Retention curve</h2><div class="curve" id="cv"></div>
+<h2>Beat plan</h2><div class="tl" id="tl"></div>
+<h2>Retention checks</h2><div id="ck"></div>
+<h2>Claim ledger</h2><p class="hint">Everything starts as Unknown. “Verified” needs a source link you add yourself. The AI never verifies facts from memory.</p><div id="cl"></div>
+<div id="aiout"></div>
+<div class="rule"><b>Fixed rule:</b> any AI-generated reconstruction must carry an on-screen label, and it can’t be turned off. No invented sources, quotes, or statistics.</div>
+</div></section>
+<section id="p2" hidden>
+<h2>Auto-edit</h2><p class="hint">Built for videos of 3 to 5 minutes. Add your raw talking video, your B-roll, and optional music. The app removes dead air, cuts to B-roll, adds captions from your script, and keeps your voice. Build your plan in the Plan tab first for captions.</p>
+<div class="row"><label class="btn alt" for="rawf" id="rl1">Choose raw video</label><input id="rawf" type="file" accept="video/*" hidden><label class="btn alt" for="brf" id="rl2">Choose B-roll</label><input id="brf" type="file" accept="video/*,image/*" multiple hidden><label class="btn alt" for="mf" id="rl3">Choose music (optional)</label><input id="mf" type="file" accept="audio/*" hidden></div>
+<label class="hint" style="display:block;margin-top:10px"><input type="checkbox" id="cutd" style="width:auto;padding:0"> Raw footage: remove dead air and repeated lines (leave off if already edited)</label><label class="hint" style="display:block;margin:8px 0">Export voice delay: <b id="ndv">0</b> ms. Raise it if the exported voice comes before the lips.<input type="range" id="nd" min="0" max="1500" step="10" value="0" style="padding:0;accent-color:var(--mark)"></label><div class="row"><select id="ratio" aria-label="Video shape" style="flex:1 1 260px"><option value="auto">Shape: auto (match my video)</option><option value="16:9">YouTube 16:9 (wide)</option><option value="9:16">TikTok / Reels / Shorts 9:16 (tall)</option><option value="4:5">Instagram 4:5</option><option value="1:1">Square 1:1</option></select><select id="bamt" aria-label="B-roll amount" style="flex:1 1 220px"><option value="few">B-roll: fewer (1 per 5 s)</option><option value="normal">B-roll: normal (1 per 3.5 s)</option><option value="many" selected>B-roll: more (1 per 2.5 s)</option></select></div><p class="hint" id="ratst"></p><div class="row"><button class="btn" id="ae">Auto-edit</button></div><label style="display:block;margin:8px 0"><input type="checkbox" id="aw" checked> Run Fast Whisper automatically after Auto-edit</label><p class="hint" id="aist">Checking AI…</p><div id="dn"></div>
+<div class="row"><input type="text" id="rvt" placeholder="Tell the editor what to change" aria-label="Change request"><button class="btn alt" id="rv">Change it</button></div>
+<p class="hint">Pauses are trimmed, not deleted, so speech keeps its breath. Clips added with Add clips count as B-roll. Try: faster, slower, faster intro, more B-roll, less B-roll, no B-roll, longer B-roll, shorter B-roll, dissolve, hard cuts, more zoom, less zoom, no sound effects, louder music, quieter music.</p>
+<canvas id="scv" width="1280" height="720" aria-label="Video preview"></canvas>
+<div class="row"><button class="btn" id="pl" disabled>Play</button><button class="btn alt" id="ex" disabled>Export video</button><label class="btn alt" for="f">Add clips</label><input id="f" type="file" accept="video/*,image/*" multiple hidden></div>
+<div id="st" role="status">Add a few clips to begin.</div>
+<h2>Look and motion</h2><div class="row"><select id="gr" aria-label="Colour grade" style="flex:1 1 150px"><option value="none">Colour: none</option><option value="natural">Natural pop</option><option value="cine">Cinematic teal-orange</option><option value="warm">Warm film</option><option value="cool">Cool documentary</option><option value="vivid">Vivid</option><option value="faded">Faded</option><option value="bw">Black and white</option></select><select id="mot" aria-label="B-roll motion" style="flex:1 1 150px"><option value="auto">Motion: auto mix</option><option value="fade">Fade in and out</option><option value="slide">Slide in and out</option><option value="scalein">Scale in</option><option value="scaleout">Scale out</option><option value="pop">Pop in</option><option value="push">Push in</option><option value="pull">Pull out</option><option value="cut">Hard cut</option></select></div>
+<label class="hint" style="display:block;margin-top:8px">Grade strength <input type="range" id="gi" min="0" max="100" value="80" style="padding:0;accent-color:var(--mark)"></label>
+<div class="row"><button class="btn" id="ailk">AI style every shot</button><button class="btn alt" id="nolk">Reset style</button></div><p class="hint" id="lkst">Fixes brightness and colour per shot, picks one grade, and chooses each B-roll’s in and out animation.</p>
+<h2>Plan guide</h2><div id="gd"></div><div class="row"><button class="btn alt" id="cap">Fill captions from script</button></div><div class="row"><select id="whl" aria-label="Spoken language"><option value="english">English</option><option value="urdu">Urdu</option><option value="hindi">Hindi</option></select><select id="whq" aria-label="Caption quality"><option value="tiny">Fast</option><option value="base">Better (slower)</option><option value="small">Best (very slow, may fail)</option></select><button class="btn" id="gqk">Fast captions (online)</button><button class="btn alt" id="wh">Slow captions (phone)</button><button class="btn alt" id="gqc">Change fast key</button></div><p class="hint" id="whs">Listens to your talking video and times captions word by word. The first use downloads a speech model, so use Wi-Fi.</p><div class="row"><button class="btn alt" id="nde">B-roll earlier</button><button class="btn alt" id="ndl">B-roll later</button></div><div id="whr"></div><h2>Timeline <span class="t" id="tot"></span></h2>
+<div id="stl"><p class="hint">Your clips will appear here in order. Trim, caption, and reorder each one.</p></div>
+<p class="hint">Part one. Export records the preview in real time as MP4 when your browser supports it, otherwise WebM, without sound. Keep this screen open and on until it finishes.</p>
+</section></main>
+<script>
+const G={
+"Documentary":[["Cold open",.08,"Open on the strongest true moment or question."],["Setting the world",.16,"Give the viewer a place and people to care about."],["First evidence",.22,"Show, don’t tell: footage, documents, witnesses."],["Complication",.22,"Introduce what makes the story hard."],["Turn",.2,"A reveal that changes how we see it."],["Resolution and meaning",.12,"Pay off every question you opened."]],
+"Investigative":[["The question",.08,"State what is unknown and why it matters."],["What is known",.2,"Only sourced facts, each on screen."],["The gap",.2,"Show what doesn’t add up."],["Evidence trail",.26,"Documents and records in order."],["Other side",.12,"Give the subject a fair voice."],["Findings and limits",.14,"Say what is proven and what is not."]],
+"History / Science":[["The puzzle",.08,"Start with a real mystery or surprise."],["Background",.18,"Just enough context to follow."],["The evidence",.3,"Sources, maps, charts, dates."],["Competing views",.2,"Show where experts disagree."],["Best current answer",.16,"Mark certainty honestly."],["Why it matters",.08,"Connect to today."]],
+"Explainer":[["Hook and promise",.07,"Say what they will understand by the end."],["Simplest version",.18,"One clear idea first."],["Build step by step",.4,"Each step needs one visual."],["Common mistake",.15,"Fix a likely misunderstanding."],["Recap and next step",.2,"Restate it in one line."]],
+"Interview":[["Strongest line",.06,"Open with the guest’s best, fair moment."],["Who they are",.14,"Short and human."],["Core story",.4,"Keep answers whole, cut the dead air."],["Tension question",.2,"The question people actually want asked."],["Closing thought",.2,"End on their words."]],
+"News":[["Lead",.1,"Who, what, when, where in one line."],["Key facts",.3,"Confirmed facts with sources."],["Context",.25,"Why now, what came before."],["Reactions",.2,"Multiple sides."],["What’s next",.15,"Unknowns stated plainly."]],
+"Commentary":[["Claim",.08,"State your position clearly."],["Why it matters",.15,"Give the stakes."],["Argument",.4,"Evidence for each point."],["Best counterargument",.2,"Answer the strongest opposing view."],["Conclusion",.17,"Land the point, no new claims."]]};
+let genre="Documentary",claims=[],plan="";
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cs=$("chips");Object.keys(G).forEach(k=>{const b=el("button","chip",k);b.setAttribute("aria-pressed",k===genre);b.onclick=()=>{genre=k;[...cs.children].forEach(c=>c.setAttribute("aria-pressed",c===b))};cs.append(b)});
+const words=t=>t.trim().split(/\s+/).filter(Boolean).length;
+const mmss=s=>Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+function analyze(){
+const txt=$("s").value.trim();if(words(txt)<30){$("m").textContent="Add at least 30 words so the plan has something to work with.";return}
+$("m").textContent="";
+const sents=txt.replace(/\s+/g," ").match(/[^.!?]+[.!?]+|[^.!?]+$/g).map(s=>s.trim());
+const len=sents.map(words),total=words(txt)/150*60;
+// beats
+const tl=$("tl");tl.textContent="";let t=0;const pts=[];plan="Genre: "+genre+"\nLength: about "+mmss(total)+"\n\n";
+G[genre].forEach((b,i)=>{const d=total*b[1];const x=el("div","beat");x.append(el("b","",b[0]),el("div","t",mmss(t)+" to "+mmss(t+d)),el("div","",b[2]));tl.append(x);plan+=mmss(t)+" "+b[0]+": "+b[2]+"\n";pts.push([t,[.9,.55,.7,.8,.95,.6][i%6]]);t+=d});
+pts.push([total,.5]);
+const W=640,H=130,X=v=>20+v/total*(W-40),Y=v=>H-20-v*(H-40);
+const path=pts.map((p,i)=>(i?"L":"M")+X(p[0])+" "+Y(p[1])).join(" ");
+cv=$("cv");cv.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Planned attention curve across the video"><path class="l" d="'+path+'" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round"/>'+pts.slice(0,-1).map(p=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="var(--ink)"/>').join("")+'<text x="20" y="14" font-size="11" fill="var(--mute)">Planned energy, not a prediction</text></svg>';
+// checks
+const first=sents.slice(0,2).join(" "),fw=len[0]||0;
+const mean=len.reduce((a,b)=>a+b,0)/len.length,sd=Math.sqrt(len.reduce((a,b)=>a+(b-mean)**2,0)/len.length);
+const q=sents.filter(s=>s.includes("?")).length;
+const late=sents.slice(Math.floor(sents.length*.6)).join(" ");
+let run=0,longRun=false;len.forEach(n=>{run=n>28?run+1:0;if(run>=3)longRun=true});
+const hook=/\?|\d|\bbut\b|\bnever\b|\bonly\b|\bno one\b|\bsecret\b/i.test(first)&&fw<=28;
+const C=[
+[hook,"Hook","Opening is short and raises a question, a number, or a contrast.","Open sooner on the most striking true fact or question. Keep sentence one under 28 words."],
+[sd>=5,"Pacing variety","Sentence lengths vary, which gives the edit rhythm.","Sentences are all similar in length. Mix short punches with longer explanations."],
+[!longRun,"Dense stretches","No run of heavy sentences.","Three long sentences in a row. Split them and add a visual beat."],
+[q===0||/because|that’s why|that's why|the answer|turns out|so /i.test(late),"Open loops paid off","Questions raised get an answer later.","You ask questions but I can’t find answers late in the script. Pay off every loop."],
+[!/like and subscribe|before we start|welcome back/i.test(first),"No slow start","Doesn’t begin with filler.","Cut the intro filler. Start with the content."]];
+const ck=$("ck");ck.textContent="";let ps=0;C.forEach(c=>{if(c[0])ps++;const r=el("div","chk");r.append(el("span","dot "+(c[0]?"pass":"fail")));const d=el("div");d.append(el("b","",c[1]+": "+(c[0]?"pass":"fix")),el("div","hint",c[0]?c[2]:c[3]));r.append(d);ck.append(r);plan+=(c[0]?"[ok] ":"[fix] ")+c[1]+"\n"});
+ck.prepend(el("p","hint","Passed "+ps+" of 5 checks. This is a guide based on proven storytelling habits. It is not a guarantee of watch time."));
+// claims
+claims=sents.filter(s=>/\d|percent|%|according to|study|research|said|["“”]|always|never|first|largest|only|proved|caused|discovered/i.test(s)).map(s=>({s,st:"Unknown",src:""}));
+drawClaims();
+$("out").style.display="block";$("ai").hidden=!sampleOK;$("cp").hidden=false;$("out").scrollIntoView({behavior:"smooth"});
+}
+function drawClaims(){const cl=$("cl");cl.textContent="";if(!claims.length){cl.append(el("p","hint","No factual claims detected. Check again if your script has numbers, dates, or quotes."));return}
+claims.forEach(c=>{const d=el("div","claim "+c.st);d.append(el("p","",c.s));
+const sel=el("select");["Unknown","Verified","Disputed","Interpretation"].forEach(o=>{const op=el("option","",o);op.value=o;if(o===c.st)op.selected=true;sel.append(op)});sel.setAttribute("aria-label","Claim status");
+const inp=el("input");inp.placeholder="Source link (https://…)";inp.value=c.src;inp.setAttribute("aria-label","Source link");
+const m=el("div","msg");
+const upd=()=>{c.src=inp.value.trim();let v=sel.value;if(v==="Verified"&&!/^https:\/\//.test(c.src)){v="Unknown";sel.value=v;m.textContent="Verified needs a source link starting with https://. Set back to Unknown."}else m.textContent="";c.st=v;d.className="claim "+v};
+sel.onchange=upd;inp.onchange=upd;d.append(sel,inp,m);cl.append(d)})}
+let sampleOK=false,sample=null;
+(async()=>{try{sample=await claude.use("sample");sampleOK=!!sample;if(sampleOK&&$("out").style.display==="block")$("ai").hidden=false}catch(e){}})();
+$("go").onclick=analyze;
+$("cp").onclick=async()=>{try{await navigator.clipboard.writeText(plan);$("m").textContent="Plan copied."}catch(e){$("m").textContent="Couldn’t copy. Select the text and copy it manually."}};
+$("ai").onclick=async()=>{const box=$("aiout");box.textContent="";const h=el("h2","","AI team notes");const o=el("div","ai","Thinking…");box.append(h,o);
+try{const r=await sample("You are a documentary director, story editor, and retention strategist. Genre: "+genre+". Review this script and reply in plain text with these sections: DIRECTOR (3 lines), THREE HOOK OPTIONS (rewrite only using facts already in the script), B-ROLL SEARCH TERMS per beat (terms for Pexels, Wikimedia Commons, Internet Archive, NASA only), PACING RISKS, FACT RISKS (claims that need a source). Rules: never invent facts, sources, quotes, or statistics. Mark anything unknown as Unknown. Use only facts stated in the script. For each B-roll idea say if it is stock, archival, or would need a reconstruction label. Be specific and brief.\n\nPLAN SO FAR:\n"+plan.slice(0,2500)+"\n\nSCRIPT:\n"+$("s").value.slice(0,6000),{onText:x=>{o.textContent=x.text}});o.textContent=r.text}catch(e){o.textContent=e&&e.code==="rate_limited"?"Too many requests. Wait a minute and try again.":"AI notes are unavailable here. The plan above still works without AI."}};
+
+
+/* Version 2: script-aware engine */
+const STOP=/^(about|their|there|which|would|could|should|these|those|because|where|while|being|other|after|before|really|think|something|through|people|thing|things|again|every|another|always|never)$/i;
+const GS={"Documentary":/\b(family|village|city|years ago|interview|footage|lived|grew up|story|home)\b/gi,"Investigative":/\b(documents?|records?|allegedly|investigat\w*|evidence|leaked|court|fraud|payments?)\b/gi,"History / Science":/\b(century|scientists?|experiment|theory|ancient|species|discovered|research|18\d\d|19\d\d)\b/gi,"Explainer":/\b(how|why|means|works?|because|step|simple|example|answer)\b/gi,"Interview":/\b(i think|you said|asked|tell me|we talked|guest)\b/gi,"News":/\b(announced|officials?|reported|police|government|today|according to)\b/gi,"Commentary":/\b(i believe|in my view|should|wrong|argue|opinion|i think)\b/gi};
+const LIB={"Documentary":"Wikimedia Commons, Internet Archive, Pexels","Investigative":"Wikimedia Commons, Internet Archive","History / Science":"NASA, Wikimedia Commons, Internet Archive","Explainer":"Pexels, Pixabay, Wikimedia Commons","Interview":"Pexels, Pixabay","News":"Wikimedia Commons, Pexels","Commentary":"Pexels, Pixabay"};
+const CLRE=/\d|percent|%|according to|study|research|said|["“”]|always|never|first|largest|only|proved|caused|discovered/i;
+const RES=/because|that’s why|that's why|the answer|turns out|which means|that is why|\bso\b/i;
+function kw(arr){const f={};arr.join(" ").toLowerCase().replace(/[^a-z\s]/g,"").split(/\s+/).forEach(w=>{if(w.length>=6&&!STOP.test(w))f[w]=(f[w]||0)+1});return Object.entries(f).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function pace(t){return t<30?"Fast: a cut or visual change every 3 to 5 seconds":t<120?"Medium: a change every 5 to 10 seconds":"Steady: a change every 10 to 25 seconds, never one frame over 30 seconds"}
+function analyze2(){
+const txt=$("s").value.trim();if(words(txt)<30){$("m").textContent="Add at least 30 words so the plan has something to work with.";return}
+$("m").textContent="";
+const sents=txt.replace(/\s+/g," ").split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).map(s=>s.trim()).filter(Boolean);
+window.SENTS=sents;const len=sents.map(words),W=len.reduce((a,b)=>a+b,0),total=W/150*60;
+const B=G[genre],bs=B.map(b=>({n:b[0],p:b[2],ss:[],w:0}));
+let acc=0;const edges=B.map(b=>(acc+=b[1])*W);let wp=0;const cw=[];
+sents.forEach((s,i)=>{const mid=wp+len[i]/2;let k=edges.findIndex(e=>mid<=e);if(k<0)k=bs.length-1;bs[k].ss.push(i);bs[k].w+=len[i];wp+=len[i];cw.push(wp)});
+const cIdx=sents.map((s,i)=>CLRE.test(s)?i:-1).filter(i=>i>=0);
+claims=cIdx.map(i=>({s:sents[i],st:"Unknown",src:""}));
+$("tl").textContent="";plan="Genre: "+genre+"\nLength: about "+mmss(total)+"\n\nBEAT PLAN\n";
+window.BEATS=[];let t=0;const pts=[];
+bs.forEach(b=>{const x=el("div","beat"),d=b.w/150*60,ss=b.ss.map(i=>sents[i]);
+x.append(el("b","",b.n),el("div","t",mmss(t)+" to "+mmss(t+d)));
+if(!ss.length){x.append(el("div","hint","No lines land here. Your script is too short or too uneven for this structure."));$("tl").append(x);plan+=mmss(t)+" "+b.n+": (empty)\n";return}
+const qn=ss.some(s=>s.includes("?")),nm=ss.some(s=>/\d/.test(s)),short=(b.w/ss.length)<=16,em=ss.some(s=>/\b(never|only|secret|shock|danger|lost|fear|dead|war|first|impossible)\b/i.test(s)),ct=ss.some(s=>/\b(but|however|yet|except)\b/i.test(s));
+const e=Math.min(1,.25+(qn?.15:0)+(nm?.12:0)+(short?.2:0)+(em?.15:0)+(ct?.13:0));
+pts.push([t+d/2,e]);window.BEATS.push({n:b.n,t0:t,d:d});
+const k=kw(ss),cn=b.ss.filter(i=>cIdx.includes(i)).length,ints=Math.max(1,Math.ceil(d/20));
+x.append(el("div","",b.p),el("div","hint","“"+ss[0].slice(0,110)+(ss[0].length>110?"…":"")+"”"));
+x.append(el("div","hint","Cut rhythm: "+pace(t)+". Plan "+ints+" visual change"+(ints>1?"s":"")+"."));
+x.append(el("div","hint","Visuals to search: "+(k.length?k.join(", "):"add more concrete nouns to the script")+". Libraries: "+LIB[genre]+". Check each license."));
+if(cn)x.append(el("div","hint",cn+" claim"+(cn>1?"s":"")+" here. Show the source on screen when it is spoken."));
+$("tl").append(x);plan+=mmss(t)+" "+b.n+"\n  Lines: "+ss.length+"\n  Cut: "+pace(t)+"\n  Search: "+k.join(", ")+"\n  Claims: "+cn+"\n";t+=d});
+const Wd=640,H=130,X=v=>20+v/total*(Wd-40),Y=v=>H-20-v*(H-40);
+const path=pts.map((p,i)=>(i?"L":"M")+X(p[0])+" "+Y(p[1])).join(" ");
+$("cv").innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" width="100%" role="img" aria-label="Energy of each beat measured from your script"><path class="l" d="'+path+'" fill="none" stroke="var(--mark)" stroke-width="3" stroke-linejoin="round"/>'+pts.map(p=>'<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="5" fill="var(--ink)"/>').join("")+'<text x="20" y="14" font-size="11" fill="var(--mute)">Measured from your wording: questions, numbers, short lines, contrast. Not a view-time prediction.</text></svg>';
+// checks
+const hi=cw.findIndex(c=>c>=37),hookTxt=sents.slice(0,(hi<0?sents.length:hi+1)).join(" ");
+const filler=/^(hey|hi|hello|welcome|today i|in this video|before we|so today|what's up)/i.test(txt);
+const hookSig=/\?|\d|\bbut\b|\bnever\b|\bonly\b|\bno one\b|\bsecret\b|\bwhy\b|\bhow\b|\bwhat if\b/i.test(hookTxt);
+const mean=W/len.length,sd=Math.sqrt(len.reduce((a,b)=>a+(b-mean)**2,0)/len.length);
+let run=0,dense=false;len.forEach(n=>{run=n>28?run+1:0;if(run>=3)dense=true});
+const qs=sents.map((s,i)=>s.includes("?")?i:-1).filter(i=>i>=0);
+const unres=qs.filter(i=>!sents.slice(i+1).some(s=>RES.test(s))).length;
+let buried=false;if(qs.length){const j=sents.findIndex((s,i)=>i>qs[0]&&RES.test(s));buried=j>=0&&cw[j]>.85*W&&W>60}
+const sc=Object.keys(GS).map(g=>[g,(txt.match(GS[g])||[]).length]).sort((a,b)=>b[1]-a[1]),mine=(txt.match(GS[genre])||[]).length;
+const fit=!(sc[0][1]>=2&&mine<sc[0][1]&&sc[0][0]!==genre);
+const C=[
+[hookSig&&!filler,"Hook in the first 15 seconds","Your opening 15 seconds carry a question, number, or contrast.","The first 15 seconds don’t earn attention. Open on a question, a striking number, or the result, and skip greetings."],
+[len[0]<=25,"First line is short","The opening line is easy to say and easy to follow.","Your first sentence has "+len[0]+" words. Cut it to 25 or fewer."],
+[sd>=5,"Pacing variety","Line lengths vary, which gives the edit rhythm.","Lines are all similar in length. Mix short punches with longer explanations."],
+[!dense,"No dense stretches","No run of heavy sentences.","Three long sentences in a row. Split them and add a visual change."],
+[unres===0,"Every question gets answered",qs.length?"All "+qs.length+" question(s) are answered later.":"No questions raised, so there are no loops to close.",unres+" question(s) have no clear answer after them. Resolve every loop you open."],
+[!buried,"Payoff not buried","The first answer arrives before the final stretch.","Your first answer comes in the last 15% of the script. Give viewers a smaller payoff earlier."],
+[fit,"Genre fit","The wording matches the genre you chose.","This reads more like "+sc[0][0]+" than "+genre+". Check the genre chip."],
+[claims.length===0,"Claims need sources","No factual claims found.",claims.length+" claim(s) are still Unknown. Add sources in the ledger below before you publish."],
+[!/recreat|reenact|reconstruct|ai-generated|generated by ai|simulat/i.test(txt),"Reconstructions are labelled","No reconstructions mentioned.","Your script mentions a recreation or reconstruction. Give it a permanent on-screen label such as “Reconstruction” and never present it as real footage."]];
+const ck=$("ck");ck.textContent="";let ps=0;plan+="\nCHECKS\n";
+C.forEach(c=>{if(c[0])ps++;const r=el("div","chk");r.append(el("span","dot "+(c[0]?"pass":"fail")));const d=el("div");d.append(el("b","",c[1]+": "+(c[0]?"pass":"fix")),el("div","hint",c[0]?c[2]:c[3]));r.append(d);ck.append(r);plan+=(c[0]?"[ok] ":"[fix] ")+c[1]+(c[0]?"":" - "+c[3])+"\n"});
+ck.prepend(el("p","hint","Passed "+ps+" of "+C.length+" checks. These rules come from common creator practice (a strong first 15 seconds, regular visual changes, resolved open loops), not from a guarantee of watch time. Don’t over-edit: more cuts don’t mean better retention."));
+plan+="\nCLAIMS (all need sources)\n"+claims.map(c=>"- "+c.s).join("\n");
+if(!C[0][0]||!C[1][0]){const K=kw(sents)[0]||"your topic",h=el("div","chk");h.append(el("span","dot fail"));const hd=el("div");hd.append(el("b","","Stronger openings to try"),el("div","hint","Fill the brackets only with facts you can source. These are structures, not claims. Never promise a reveal the video doesn’t deliver."));["Lead with your strongest sourced fact about "+K+": “[fact and source].”","Ask the one question this video answers: “[question about "+K+"]?” Then promise the answer.","Show the result first: “Here is what we found about "+K+".” Then explain how."].forEach(t=>hd.append(el("div","","• "+t)));h.append(hd);ck.append(h)}
+drawClaims();
+$("out").style.display="block";$("ai").hidden=!sampleOK;$("cp").hidden=false;$("out").scrollIntoView({behavior:"smooth"});
+}
+$("go").onclick=analyze2;
+function drawClaims(){const cl=$("cl");cl.textContent="";if(!claims.length){cl.append(el("p","hint","No factual claims detected. Check again if your script has numbers, dates, or quotes."));return}
+const sm=el("p","hint");sm.style.fontWeight="700";cl.append(sm);
+const sync=()=>{const n=claims.filter(c=>c.st==="Verified").length;sm.textContent=n+" of "+claims.length+" claims verified with a source. "+(n===claims.length?"Ready to publish.":"Don’t publish factual claims you can’t source.")};
+claims.forEach(c=>{const d=el("div","claim "+c.st);d.append(el("p","",c.s));
+const sel=el("select");["Unknown","Verified","Disputed","Interpretation"].forEach(o=>{const op=el("option","",o);op.value=o;if(o===c.st)op.selected=true;sel.append(op)});sel.setAttribute("aria-label","Claim status");
+const inp=el("input");inp.placeholder="Source link (https://…)";inp.value=c.src;inp.setAttribute("aria-label","Source link");
+const m=el("div","msg");
+const upd=()=>{c.src=inp.value.trim();let v=sel.value;if(v==="Verified"&&!/^https:\/\//.test(c.src)){v="Unknown";sel.value=v;m.textContent="Verified needs a source link starting with https://. Set back to Unknown."}else m.textContent="";c.st=v;d.className="claim "+v;sync()};
+sel.onchange=upd;inp.onchange=upd;d.append(sel,inp,m);cl.append(d)});sync()}
+</script>
+<script>(function(){
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const cv=$("scv"),cx=cv.getContext("2d");let clips=[],sel=-1,playing=false,uid=0;
+const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+const say=m=>$("st").textContent=m;
+function draw(c){cx.fillStyle="#000";cx.fillRect(0,0,1280,720);if(!c)return;const s=(c.ovs||[]).find(o=>c.ct>=o[0]&&c.ct<o[1]),x=s?s[2]:c,m=x.el,w=x.type==="video"?m.videoWidth:m.naturalWidth,h=x.type==="video"?m.videoHeight:m.naturalHeight;if(w){const k=Math.min(1280/w,720/h);cx.drawImage(m,(1280-w*k)/2,(720-h*k)/2,w*k,h*k)}
+if(c.cap){cx.font="700 44px 'Bricolage Grotesque',sans-serif";cx.textAlign="center";const tw=Math.min(1160,cx.measureText(c.cap).width+48);cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(640-tw/2,600,tw,76);cx.fillStyle="#fff";cx.fillText(c.cap,640,654,1120)}}
+function total(){return clips.reduce((a,c)=>a+(c.out-c.in),0)}
+function render(){const tl=$("stl");tl.textContent="";$("tot").textContent=clips.length?fmt(total()):"";$("pl").disabled=$("ex").disabled=!clips.length;
+if(!clips.length){tl.append(el("p","hint","Your clips will appear here in order. Trim, caption, and reorder each one."));return}
+clips.forEach((c,i)=>{const d=el("div","clip"+(i===sel?" on":""));
+const top=el("div","top");const n=el("div","nm",(i+1)+". "+c.name);n.onclick=()=>{sel=i;if(c.type==="video")c.el.currentTime=c.in;setTimeout(()=>draw(c),150);render()};
+const bt=el("div");bt.style.display="flex";bt.style.gap="6px";
+[["Up",()=>mv(i,-1)],["Down",()=>mv(i,1)],["Remove",()=>{URL.revokeObjectURL(c.url);clips.splice(i,1);sel=-1;render()}]].forEach(([l,f])=>{const b=el("button","mini",l);b.onclick=f;bt.append(b)});
+top.append(n,bt);d.append(top);
+const tm=el("div","t",c.type==="video"?"Keep "+fmt(c.in)+" to "+fmt(c.out)+" ("+(c.out-c.in).toFixed(1)+" s)":"Photo shown for "+c.out.toFixed(1)+" s");d.append(tm);
+if(c.type==="video"){["in","out"].forEach(k=>{const r=el("input");r.type="range";r.min=0;r.max=c.dur;r.step=.1;r.value=c[k];r.setAttribute("aria-label",k==="in"?"Start":"End");r.oninput=()=>{let v=+r.value;if(k==="in")c.in=Math.min(v,c.out-.5);else c.out=Math.max(v,c.in+.5);r.value=c[k];tm.textContent="Keep "+fmt(c.in)+" to "+fmt(c.out)+" ("+(c.out-c.in).toFixed(1)+" s)";$("tot").textContent=fmt(total());c.el.currentTime=c[k];setTimeout(()=>draw(c),120)};d.append(r)})}
+else{const r=el("input");r.type="range";r.min=1;r.max=10;r.step=.5;r.value=c.out;r.setAttribute("aria-label","Photo length");r.oninput=()=>{c.out=+r.value;tm.textContent="Photo shown for "+c.out.toFixed(1)+" s";$("tot").textContent=fmt(total())};d.append(r)}
+const ci=el("input");ci.type="text";ci.placeholder="Caption (optional)";ci.value=c.cap;ci.oninput=()=>{c.cap=ci.value;draw(c)};ci.setAttribute("aria-label","Caption");d.append(ci);cutUI(d,c);tl.append(d)})}
+function mv(i,d){const j=i+d;if(j<0||j>=clips.length)return;[clips[i],clips[j]]=[clips[j],clips[i]];sel=j;render()}
+$("f").onchange=async e=>{for(const f of e.target.files){const url=URL.createObjectURL(f),isV=f.type.startsWith("video"),m=isV?document.createElement("video"):new Image();
+const c={id:++uid,name:f.name,type:isV?"video":"image",url,el:m,dur:0,in:0,out:4,cap:""};
+try{await new Promise((ok,no)=>{if(isV){m.muted=true;m.playsInline=true;m.preload="auto";m.onloadedmetadata=()=>{c.dur=Math.floor(m.duration*10)/10;c.out=Math.min(c.dur,10);ok()}}else m.onload=ok;m.onerror=no;m.src=url});clips.push(c);if(isV)m.currentTime=0.05}catch(x){say("Couldn’t read "+f.name+". Try an MP4 or a JPG.")}}
+e.target.value="";sel=clips.length-1;render();setTimeout(()=>draw(clips[sel]),250);if(clips.length)say(clips.length+" clip(s) loaded.")};
+function playClip(c){return new Promise(async res=>{const m=c.el;if(c.type==="image"){const t0=performance.now();(function f(){const el_=(performance.now()-t0)/1000;c.ct=el_;draw(c);if(playing&&el_<c.out)requestAnimationFrame(f);else res()})();return}
+if(m._vg)m._vg.gain.setTargetAtTime(0,ac.currentTime,.004);await new Promise(r=>{m.onseeked=r;m.currentTime=c.in});try{await m.play()}catch(e){}if(m._vg)m._vg.gain.setTargetAtTime(1,ac.currentTime,.012);
+(function f(){c.ct=m.currentTime-c.in;ovSync(c);draw(c);if(playing&&m.currentTime<c.out&&!m.ended)requestAnimationFrame(f);else{m.pause();(c.ovs||[]).forEach(o=>o[2].type==="video"&&o[2].el.pause());res()}})()})}
+async function run(){playing=true;musicOn(true);clips.forEach(c=>(c.ovs||[]).forEach(o=>o.live=o.warm=false));let el_=0,T=total();for(let i=0;i<clips.length&&playing;i++){sel=i;const c=clips[i],base=el_;const tick=setInterval(()=>{if(c.type==="video")$("rl").style.setProperty("--p",Math.min(100,(base+c.el.currentTime-c.in)/T*100)+"%")},120);await playClip(c);clearInterval(tick);el_+=c.out-c.in;$("rl").style.setProperty("--p",(el_/T*100)+"%")}playing=false;musicOn(false)}
+$("pl").onclick=async()=>{if(ac)ac.resume();if(playing){playing=false;return}$("pl").textContent="Stop";say("Playing…");await run();$("pl").textContent="Play";say("Done.");render()};
+$("ex").onclick=async()=>{if(ac){ac.resume();gain.gain.value=0;hookRaw()}if(!window.MediaRecorder||!cv.captureStream){say("This browser can’t record video here. Try Chrome on Android.");return}
+const dl=await claude.use("downloads").catch(()=>null);
+const mime=["video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"].find(m=>MediaRecorder.isTypeSupported(m));if(!mime){say("No supported video format found in this browser.");return}
+const rec=new MediaRecorder(mixStream(),{mimeType:mime,videoBitsPerSecond:4e6}),ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+const done=new Promise(r=>rec.onstop=r);$("ex").disabled=$("pl").disabled=true;say("Exporting in real time ("+fmt(total())+"). Keep this screen on…");rec.start(500);setTimeout(()=>{if(ac&&!rawNode)hookRaw()},600);
+try{draw(clips[0]);await new Promise(r=>setTimeout(r,250));await run();await new Promise(r=>setTimeout(r,250))}finally{rec.stop();await done}
+const ext=mime.startsWith("video/mp4")?"mp4":"webm";if(ac){gain.gain.value=1;unhookRaw()}const blob=new Blob(ch,{type:mime.split(";")[0]});$("ex").disabled=$("pl").disabled=false;
+if(!dl){say("Export finished, but this view can’t save files. Open the artifact in your browser to save it.");return}
+try{await dl.save({filename:"story-studio-cut."+ext,data:blob});say("Saved. Size: "+(blob.size/1e6).toFixed(1)+" MB.")}catch(e){say(e&&e.code==="declined"?"Save cancelled.":e&&e.code==="host_unavailable"?"This app can’t save files. Open this page in Chrome on your phone, then export again.":"Couldn’t save the file ("+((e&&e.code)||"error")+").")}};
+
+function guide(){const g=$("gd");g.textContent="";if(!window.BEATS||!BEATS.length){g.append(el("p","hint","Build a plan in the Plan tab. Your target timing will appear here."));return}
+BEATS.forEach(b=>g.append(el("div","hint",fmt(b.t0)+" to "+fmt(b.t0+b.d)+"   "+b.n)));
+g.append(el("p","hint","Your clips total "+fmt(total())+". The plan expects "+fmt(BEATS.reduce((a,x)=>a+x.d,0))+"."))}
+window.studioShow=guide;
+let ac=null,adest=null,gain=null,RAW=null,BR=[],rms=null,thr=0,PRM={gap:.45,hook:2,every:6,len:4,on:true};
+function aud(m){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();adest=ac.createMediaStreamDestination();gain=ac.createGain();gain.connect(ac.destination)}
+if(!m._s){m._s=ac.createMediaElementSource(m);m._s.connect(gain);m._s.connect(adest)}}
+function mixStream(){const s=cv.captureStream(30);if(adest)adest.stream.getAudioTracks().forEach(t=>s.addTrack(t));return s}
+function ovSync(c){(c.ovs||[]).forEach(o=>{const v=o[2];if(v.type!=="video")return;const inside=c.ct>=o[0]&&c.ct<o[1];if(inside&&v.el.paused){v.el.currentTime=v.in;v.el.play().catch(()=>{})}else if(!inside&&!v.el.paused)v.el.pause()})}
+async function mk(f,raw){const url=URL.createObjectURL(f),v=f.type.startsWith("video"),m=v?document.createElement("video"):new Image();const c={id:++uid,name:f.name,type:v?"video":"image",url,el:m,dur:0,in:0,out:4,cap:""};
+await new Promise((ok,no)=>{if(v){m.muted=!raw;m.playsInline=true;m.preload="auto";m.onloadedmetadata=()=>{c.dur=m.duration;c.out=m.duration;ok()}}else m.onload=ok;m.onerror=no;m.src=url});return c}
+async function analyse(f,dur){const A=window.AudioContext||window.webkitAudioContext,t=new A();let buf;try{buf=await t.decodeAudioData(await f.arrayBuffer())}finally{t.close()}
+const d=buf.getChannelData(0);DEC=[d,buf.sampleRate];PK=0;for(let i=0;i<d.length;i+=5){const q=Math.abs(d[i]);if(q>PK)PK=q}const step=Math.floor(buf.sampleRate*.05),n=Math.floor(d.length/step);rms=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0,k=0;for(let j=i*step;j<(i+1)*step;j+=4){s+=d[j]*d[j];k++}rms[i]=Math.sqrt(s/k)}
+const so=[...rms].sort((a,b)=>a-b);thr=Math.max(.006,so[Math.floor(n*.9)]*.12)}
+function segs0(gap){if(!CUT){let f=0,l=rms.length-1;while(f<l&&rms[f]<=thr)f++;while(l>f&&rms[l]<=thr)l--;const a=f*.05>.6?f*.05-.25:0,b=(RAW.dur-(l+1)*.05)>.8?(l+1)*.05+.5:RAW.dur;return[[a,Math.min(RAW.dur,b)]]}const g=Math.round(gap/.05),o=[];let s=-1,l=-1;for(let i=0;i<rms.length;i++){if(rms[i]>thr){if(s<0)s=i;l=i}else if(s>=0&&i-l>g){o.push([s,l]);s=-1}}if(s>=0)o.push([s,l]);
+return o.map(([a,b])=>[Math.max(0,a*.05-.18),Math.min(RAW.dur,(b+1)*.05+.25)]).filter(x=>x[1]-x[0]>=.8)}
+function build(){const sg=segs(PRM.gap);let bi=0,cuts=0,keep=0;clips=sg.map(([a,b],i)=>{const c={id:++uid,name:"Talking "+fmt(a),type:"video",url:RAW.url,el:RAW.el,dur:RAW.dur,in:a,out:b,cap:"",ovs:[]},L=b-a;keep+=L;
+if(PRM.on&&BR.length)for(let p=i===0?PRM.hook:1.5;p+PRM.len<=L-1;p+=PRM.every+PRM.len){c.ovs.push([p,p+PRM.len,BR[bi++%BR.length]]);cuts++}return c});
+sel=0;if(window.SENTS&&$("cap").onclick)$("cap").onclick();render();setTimeout(()=>draw(clips[0]),250);
+say("Edited: "+clips.length+" talking parts, "+cuts+" B-roll cuts, "+fmt(keep)+" long. Removed "+fmt(Math.max(0,RAW.dur-keep))+" of dead air. Press Play to review.")}
+$("rawf").onchange=e=>{$("rl1").textContent=e.target.files[0]?"Raw: "+e.target.files[0].name.slice(0,18):"Choose raw video"};
+$("brf").onchange=e=>{$("rl2").textContent=e.target.files.length+" B-roll file(s)"};
+$("ae").onclick=async()=>{const rf=$("rawf").files[0];if(!rf){say("Choose your raw video first.");return}
+$("ae").disabled=true;try{say("Reading your video…");RAW=await mk(rf,true);aud(RAW.el);say("Finding speech and pauses…");await analyse(rf);
+BR=[];for(const f of $("brf").files){try{BR.push(await mk(f,false))}catch(e){}}
+PRM={gap:.45,hook:2,every:6,len:4,on:true};build()}catch(e){say("Couldn’t analyse this file. Try a raw clip under about 5 minutes (MP4).")}$("ae").disabled=false};
+$("rv").onclick=()=>{if(!RAW){say("Run Auto-edit first.");return}const t=$("rvt").value.toLowerCase();let hit=false;const R=(re,f)=>{if(re.test(t)){f();hit=true}};
+if(/intro|hook|opening/.test(t)){R(/faster|tighter|quick/,()=>PRM.hook=Math.max(1,PRM.hook-.8));R(/slower|calm/,()=>PRM.hook=PRM.hook+.8)}
+else{R(/faster|tighter|snappier|quick/,()=>{PRM.gap=Math.max(.2,PRM.gap*.7);PRM.every=Math.max(3,PRM.every*.75)});R(/slower|breath|calm/,()=>{PRM.gap=Math.min(1,PRM.gap*1.4);PRM.every*=1.3})}
+R(/more b-?roll/,()=>PRM.every=Math.max(2.5,PRM.every*.65));R(/less b-?roll|fewer b-?roll/,()=>PRM.every*=1.6);R(/no b-?roll/,()=>PRM.on=false);R(/use b-?roll|add b-?roll/,()=>PRM.on=true);
+R(/longer b-?roll/,()=>PRM.len=Math.min(8,PRM.len+1));R(/shorter b-?roll/,()=>PRM.len=Math.max(1.5,PRM.len-1));
+if(!hit){say("I didn’t understand that. Try: faster, slower, faster intro, more B-roll, less B-roll, no B-roll, longer B-roll, shorter B-roll.");return}build()};
+$("cap").onclick=()=>{if(!window.SENTS||!clips.length){say("Build a plan and add clips first.");return}
+const S=SENTS,w=S.map(x=>x.trim().split(/\s+/).length),sT=w.reduce((a,x)=>a+x,0)/150*60,k=total()/sT;
+let acc=0;const st=w.map(n=>{const v=acc*k;acc+=n/150*60;return v});
+let c0=0;clips.forEach(c=>{const c1=c0+(c.out-c.in),h=S.findIndex((x,j)=>st[j]>=c0&&st[j]<c1);c.cap=h>=0?S[h].slice(0,90)+(S[h].length>90?"\u2026":""):"";c0=c1});
+render();say("Captions filled from your script. Edit any caption you like.")};
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const PROF={"Documentary":{gap:.55,every:7,len:4.5,tr:"dissolve",z:.06,sfx:false,mus:.14},"Investigative":{gap:.5,every:7,len:4,tr:"dissolve",z:.05,sfx:false,mus:.12},"History / Science":{gap:.5,every:7,len:4.5,tr:"dissolve",z:.06,sfx:false,mus:.13},"Explainer":{gap:.4,every:5,len:3.5,tr:"cut",z:.1,sfx:true,mus:.1},"Interview":{gap:.6,every:11,len:3,tr:"dissolve",z:.04,sfx:false,mus:.08},"News":{gap:.35,every:6,len:4,tr:"cut",z:.05,sfx:false,mus:.08},"Commentary":{gap:.35,every:5,len:3.5,tr:"cut",z:.12,sfx:true,mus:.1}};
+let MU=null,VG=null;
+function layer(x,k,p,a){const m=x.el,v=x.type==="video",w=v?m.videoWidth:m.naturalWidth,h=v?m.videoHeight:m.naturalHeight;if(!w)return;
+const sc=(w/h>=1.3?Math.max(1280/w,720/h):Math.min(1280/w,720/h))*(k.z0+(k.z1-k.z0)*ease(p));
+cx.save();cx.globalAlpha=a;cx.translate(640+(k.px||0)*p,360+(k.py||0)*p);cx.drawImage(m,-w*sc/2,-h*sc/2,w*sc,h*sc);cx.restore()}
+function draw(c){cx.fillStyle="#000";cx.fillRect(0,0,1280,720);if(!c)return;const L=Math.max(.1,c.out-c.in),t=c.ct,p=Math.min(1,Math.max(0,(t||0)/L));
+const kf=c.kf||(c.type==="image"?{z0:1,z1:1.12,px:-30,py:-14}:{z0:1,z1:1});layer(c,kf,p,1);
+const o=(c.ovs||[]).find(o=>t>=o[0]&&t<o[1]);if(o){const d=PRM.tr==="dissolve"?.3:0,off=o[4]||0,a=d?Math.min(1,off?1:(t-o[0])/d,o[6]?1:(o[1]-t)/d):1;layer(o[2],o[3],(t-o[0]+off)/(o[5]||(o[1]-o[0])),Math.max(0,a))}
+if(!VG){VG=cx.createRadialGradient(640,360,260,640,360,780);VG.addColorStop(0,"rgba(0,0,0,0)");VG.addColorStop(1,"rgba(0,0,0,.38)")}cx.fillStyle=VG;cx.fillRect(0,0,1280,720);
+if(c.cap){cx.save();const rv=ease(Math.min(1,((t==null?9:t)+.01)/.4));cx.beginPath();cx.rect(0,590,1280*rv,100);cx.clip();cx.font="700 44px 'Bricolage Grotesque',sans-serif";cx.textAlign="center";const tw=Math.min(1160,cx.measureText(c.cap).width+48);cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(640-tw/2,600,tw,76);cx.fillStyle="#fff";cx.fillText(c.cap,640,654,1120);cx.restore()}}
+function whoosh(){if(!ac||!PRM.sfx)return;const t=ac.currentTime,n=ac.sampleRate*.5,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);
+const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type="bandpass";f.frequency.setValueAtTime(400,t);f.frequency.exponentialRampToValueAtTime(3500,t+.35);const g=ac.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.15);g.gain.exponentialRampToValueAtTime(.0001,t+.5);s.connect(f);f.connect(g);g.connect(gain);g.connect(adest);s.start(t)}
+function ovSync(c){(c.ovs||[]).forEach(o=>{const v=o[2],inside=c.ct>=o[0]&&c.ct<o[1];if(inside&&!o.live){o.live=true;if(!o[4])whoosh();if(v.type==="video"){v.el.currentTime=v.in+(o[4]||0);v.el.play().catch(()=>{})}}else if(!inside&&o.live){o.live=false;if(!o[6])whoosh();if(v.type==="video")v.el.pause()}})}
+function musicOn(on){if(!MU)return;if(on){MU.a.currentTime=0;MU.a.play().catch(()=>{});MU.g.gain.setValueAtTime(0,ac.currentTime);MU.g.gain.linearRampToValueAtTime(PRM.mus,ac.currentTime+1.5)}else MU.a.pause()}
+function build(){const sg=segs(PRM.gap);let bi=0,cuts=0,keep=0,T0=0;clips=sg.map(([a,b],i)=>{const L=b-a,c={id:++uid,name:"Talking "+fmt(a),type:"video",url:RAW.url,el:RAW.el,dur:RAW.dur,in:a,out:b,cap:"",ovs:[],kf:i%2?{z0:1+PRM.z*1.5,z1:1+PRM.z*2}:{z0:1,z1:1+PRM.z*.6}};
+if(PRM.on&&BR.length)for(let p=i===0?PRM.hook:1.5;p+PRM.len<=L-1;){const T=T0+p,ev=PRM.every*(T<30?.6:T<90?1:1.25),s=(Math.random()<.5?-1:1)*40;c.ovs.push([p,p+PRM.len,BR[bi++%BR.length],{z0:1,z1:1+PRM.z*2,px:s,py:-s/2}]);cuts++;p+=PRM.len+ev}
+keep+=L;T0+=L;return c});if(MU)MU.g.gain.value=PRM.mus;
+sel=0;if(window.SENTS&&$("cap").onclick)$("cap").onclick();render();setTimeout(()=>draw(clips[0]),250);
+say("Edited: "+clips.length+" talking parts, "+cuts+" B-roll cuts, "+fmt(keep)+" long. Removed "+fmt(Math.max(0,RAW.dur-keep))+" of dead air. Press Play.");
+const n=$("dn");n.textContent="";n.append(el("h2","","Editor’s notes"));
+[["Hook","The first 30 seconds run about 40% tighter, because viewers decide early whether to stay."],["Jump cuts","Talking parts alternate between wide and slightly punched-in framing, with a slow push, so cuts feel intentional."],["Pattern interrupts",cuts+" B-roll cuts about every "+PRM.every+" s, "+PRM.len+" s each, with your voice running underneath."+(BR.some(b=>b.desc)?" B-roll was matched to your script by looking at the pictures.":" B-roll follows file order.")],["Transitions",PRM.tr==="dissolve"?"Soft dissolves suit "+genre+".":"Hard cuts keep "+genre+" snappy."],["Sound",(PRM.sfx?"Light whooshes mark B-roll cuts. ":"No sound effects, to keep a serious tone. ")+(MU?"Music sits at "+Math.round(PRM.mus*100)+"% under your voice.":"No music added.")],["Frame","Slow keyframed push-ins on B-roll, a soft vignette, and a wipe-in caption mask."],["Check","This is a guided first cut, not a guarantee of watch time. Review it, then tell me what to change."]].forEach(([a,b])=>{const p=el("p","hint");p.append(el("b","",a+": "),document.createTextNode(b));n.append(p)})}
+async function frameOf(c,Z=320){const Hh=Math.round(Z*9/16),k=document.createElement("canvas");k.width=Z;k.height=Hh;const g=k.getContext("2d");if(c.type==="video"){await new Promise(r=>{c.el.onseeked=r;c.el.currentTime=Math.min(1,c.dur/2)})}
+const m=c.el,v=c.type==="video",w=v?m.videoWidth:m.naturalWidth,h=v?m.videoHeight:m.naturalHeight,s=Math.max(Z/w,Hh/h);g.drawImage(m,(Z-w*s)/2,(Hh-h*s)/2,w*s,h*s);return new Promise(r=>k.toBlob(r,"image/jpeg",.8))}
+async function match(){if(!sampleOK||!window.SENTS||BR.length<2||BR.length>12)return;try{const lim=await sample.limits();if(!lim.images)return;const ims=[];for(const b of BR)ims.push(await frameOf(b));
+const r=await sample.json("You are a film editor. Images are B-roll clips 1 to "+BR.length+", in order. Script lines:\n"+SENTS.slice(0,40).map((s,i)=>(i+1)+". "+s).join("\n")+"\nFor each image return its best matching script line. Reply only with a JSON array like [{\"i\":1,\"desc\":\"max 8 words\",\"line\":3}].",{images:ims});
+if(Array.isArray(r)){r.forEach(x=>{if(BR[x.i-1]){BR[x.i-1].desc=x.desc;BR[x.i-1].ln=+x.line||99}});BR.sort((a,b)=>(a.ln||99)-(b.ln||99))}}catch(e){}}
+
+function aud(m){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();adest=ac.createMediaStreamDestination();gain=ac.createGain();gain.connect(ac.destination)}
+if(!m._s){m._s=ac.createMediaElementSource(m);const hp=ac.createBiquadFilter();hp.type="highpass";hp.frequency.value=85;const cp=ac.createDynamicsCompressor();cp.threshold.value=-24;cp.ratio.value=3;cp.attack.value=.01;cp.release.value=.2;const mu=ac.createGain();mu.gain.value=1.4;const vg=ac.createGain();m._vg=vg;m._s.connect(hp);hp.connect(cp);cp.connect(mu);mu.connect(vg);vg.connect(gain);vg.connect(adest)}}
+function peak(a,b){const i0=Math.floor(a/.05),i1=Math.min(rms.length,Math.floor(b/.05));let s=0,m=0,n=0;for(let i=i0;i<i1;i++)if(rms[i]>thr){s+=rms[i];n++;if(rms[i]>m)m=rms[i]}return n?m/(s/n):1}
+function build(){const sg=segs(PRM.gap),Ls=sg.map(([a,b])=>b-a),st=[];let keep=0;Ls.forEach(l=>{st.push(keep);keep+=l});
+const cs=sg.map(([a,b],i)=>({id:++uid,name:"Talking "+fmt(a),type:"video",url:RAW.url,el:RAW.el,dur:RAW.dur,in:a,out:b,cap:"",ovs:[],kf:peak(a,b)>2.2?{z0:1+PRM.z*1.2,z1:1+PRM.z*2.6}:i%2?{z0:1+PRM.z*1.5,z1:1+PRM.z*2}:{z0:1,z1:1+PRM.z*.6}}));
+const kb=()=>{const s=(Math.random()<.5?-1:1)*40;return{z0:1,z1:1+PRM.z*2,px:s,py:-s/2}};
+const pl=[];if(PRM.on&&BR.length){const S=window.SENTS||[],cw=[0];S.forEach(s=>cw.push(cw[cw.length-1]+s.trim().split(/\s+/).length));const W=cw[cw.length-1]||1;
+BR.forEach(b=>{if(b.ln&&b.ln<=S.length)pl.push({T:cw[b.ln-1]/W*keep,b,m:1})});
+let rr=0;for(let T=PRM.hook;T+PRM.len<keep;T+=PRM.len+PRM.every*(T<30?.6:T<90?1:1.25)){if(!pl.some(x=>x.m&&Math.abs(x.T-T)<PRM.len+1.5))pl.push({T,b:BR[rr++%BR.length]})}
+pl.sort((a,b)=>a.T-b.T)}
+let cuts=0,mot=0,cover=0,last=-9;pl.forEach(x=>{const e=x.T+PRM.len;if(x.T<last+1.5||e>keep-.5)return;const k=kb();st.forEach((s,j)=>{const a=Math.max(x.T,s),b=Math.min(e,s+Ls[j]);if(b-a>.15)cs[j].ovs.push([a-s,b-s,x.b,k,a-x.T,PRM.len,b<e-.01])});last=e;cuts++;if(x.m)mot++});
+if(PRM.on&&BR.length)for(let i=2;i<cs.length;i+=2){if(Ls[i]>1.6&&Ls[i-1]>1.6&&!cs[i-1].ovs.some(o=>o[1]>Ls[i-1]-.8)&&!cs[i].ovs.some(o=>o[0]<.8)){const b=BR[(i+cuts)%BR.length],k=kb();cs[i-1].ovs.push([Ls[i-1]-.7,Ls[i-1],b,k,0,1.4,true]);cs[i].ovs.unshift([0,.7,b,k,.7,1.4,false]);cuts++;cover++}}
+const ev=[0,keep];cs.forEach((c,i)=>{ev.push(st[i]);c.ovs.forEach(o=>ev.push(st[i]+o[0],st[i]+o[1]))});ev.sort((a,b)=>a-b);let gap=0;for(let i=1;i<ev.length;i++)gap=Math.max(gap,ev[i]-ev[i-1]);
+clips=cs;if(MU)MU.g.gain.value=PRM.mus;sel=0;if(window.SENTS&&$("cap").onclick)$("cap").onclick();render();setTimeout(()=>draw(clips[0]),250);
+say("Edited: "+clips.length+" talking parts, "+cuts+" B-roll cuts, "+fmt(keep)+" long. Removed "+fmt(Math.max(0,RAW.dur-keep))+" of dead air. Press Play.");
+const n=$("dn");n.textContent="";n.append(el("h2","","Editor’s notes"));
+[["Story first","B-roll appears "+(mot?mot+" times at the moment your script talks about it":"on a steady rhythm, because no picture matching was available")+", so the picture supports the words."],["Hook","The first 30 seconds run about 40% tighter, because viewers decide early whether to stay."],["Hidden splices",(cover?cover+" jump cuts are covered by short B-roll. ":"")+"Talking parts alternate wide and punched-in framing, with stronger pushes on your most emphatic lines."],["Voice","Low-cut filter, light compression, and tiny fades at every cut to avoid clicks. Your voice stays continuous under B-roll, like an L-cut."],["Transitions",PRM.tr==="dissolve"?"Soft dissolves suit "+genre+".":"Hard cuts keep "+genre+" snappy."],["Sound",(PRM.sfx?"Light whooshes mark B-roll cuts. ":"No sound effects, to keep a serious tone. ")+(MU?"Music sits at "+Math.round(PRM.mus*100)+"% under your voice.":"No music added.")],["Review","Longest stretch without a visual change: "+gap.toFixed(1)+" s. "+(gap>14?"That is long. Say “more B-roll” to break it up.":"That keeps attention fresh.")],["Honest note","This is a guided cut using proven editing rules, not a guarantee of watch time or a replacement for taste. Tell me what to change."]].forEach(([a,b])=>{const p=el("p","hint");p.append(el("b","",a+": "),document.createTextNode(b));n.append(p)})}
+$("mf").onchange=e=>{$("rl3").textContent=e.target.files[0]?"Music: "+e.target.files[0].name.slice(0,16):"Choose music (optional)"};
+$("ae").onclick=async()=>{const rf=$("rawf").files[0];if(!rf){say("Choose your raw video first.");return}$("ae").disabled=true;
+try{say("Reading your video…");RAW=await mk(rf,true);if(RAW.dur>480){say("This version is built for 3 to 5 minutes. Trim your video to under 8 minutes and try again.");$("ae").disabled=false;return}
+aud(RAW.el);say("Finding speech and pauses…");await analyse(rf);
+BR=[];for(const f of $("brf").files){try{BR.push(await mk(f,false))}catch(e){}}
+MU=null;const mf=$("mf").files[0];if(mf){const a=new Audio(URL.createObjectURL(mf));a.loop=true;await new Promise(r=>{a.onloadedmetadata=r;a.onerror=r});const s=ac.createMediaElementSource(a),g=ac.createGain();s.connect(g);g.connect(gain);g.connect(adest);MU={a,g}}
+PRM={...PROF[genre||"Documentary"],hook:2,on:true};say("Matching B-roll to your script…");await match();build()}catch(e){say("Couldn’t analyse this file. Try an MP4 under 8 minutes.")}$("ae").disabled=false};
+$("rv").onclick=()=>{if(!RAW){say("Run Auto-edit first.");return}const t=$("rvt").value.toLowerCase();let hit=false;const R=(re,f)=>{if(re.test(t)){f();hit=true}};
+if(/intro|hook|opening/.test(t)){R(/faster|tighter|quick/,()=>PRM.hook=Math.max(1,PRM.hook-.8));R(/slower|calm/,()=>PRM.hook+=.8)}
+else{R(/faster|tighter|snappier|quick/,()=>{PRM.gap=Math.max(.2,PRM.gap*.7);PRM.every=Math.max(3,PRM.every*.75)});R(/slower|breath|calm/,()=>{PRM.gap=Math.min(1,PRM.gap*1.4);PRM.every*=1.3})}
+R(/more b-?roll/,()=>PRM.every=Math.max(2.5,PRM.every*.65));R(/less b-?roll|fewer b-?roll/,()=>PRM.every*=1.6);R(/no b-?roll/,()=>PRM.on=false);R(/use b-?roll|add b-?roll/,()=>PRM.on=true);
+R(/longer b-?roll/,()=>PRM.len=Math.min(8,PRM.len+1));R(/shorter b-?roll/,()=>PRM.len=Math.max(1.5,PRM.len-1));
+R(/dissolve|smooth/,()=>PRM.tr="dissolve");R(/hard cut|snappy cut/,()=>PRM.tr="cut");R(/more (zoom|movement)/,()=>PRM.z=Math.min(.2,PRM.z*1.6));R(/less (zoom|movement)|steady/,()=>PRM.z*=.5);
+R(/no (sound|sfx)/,()=>PRM.sfx=false);R(/(add|use) (sound|sfx)/,()=>PRM.sfx=true);R(/louder music|more music/,()=>PRM.mus=Math.min(.4,PRM.mus*1.5));R(/quieter music|less music/,()=>PRM.mus*=.6);R(/no music/,()=>PRM.mus=0);
+if(!hit){say("I didn’t understand that. Try the phrases listed under the box.");return}build()};
+
+
+Object.values(PROF).forEach(p=>p.gap=+(p.gap*1.8).toFixed(2));
+$("ae").onclick=async()=>{const pre=clips.filter(c=>!c.ovs);let rf=$("rawf").files[0],rc=null;
+if(!rf){rc=pre.filter(c=>c.type==="video").sort((a,b)=>b.dur-a.dur)[0];if(!rc){say("Choose your raw video first, or add it with Add clips.");return}}
+$("ae").disabled=true;try{say("Reading your video…");
+if(rf)RAW=await mk(rf,true);else{RAW=rc;RAW.el.muted=false;rf=await fetch(RAW.url).then(r=>r.blob())}
+if(RAW.dur>480){say("This version is built for 3 to 5 minutes. Trim your video to under 8 minutes and try again.");$("ae").disabled=false;return}
+aud(RAW.el);say("Finding speech and pauses…");await analyse(rf);
+BR=pre.filter(c=>c!==RAW);for(const f of $("brf").files){try{BR.push(await mk(f,false))}catch(e){}}
+MU=null;const mf=$("mf").files[0];if(mf){const a=new Audio(URL.createObjectURL(mf));a.loop=true;await new Promise(r=>{a.onloadedmetadata=r;a.onerror=r});const s=ac.createMediaElementSource(a),g=ac.createGain();s.connect(g);g.connect(gain);g.connect(adest);MU={a,g}}
+PRM={...PROF[genre||"Documentary"],hook:2,on:true};say("Matching B-roll to your script…");await match();build();
+if(!BR.length)say($("st").textContent+" No B-roll found. Choose B-roll or add clips first.")}catch(e){say("Couldn’t analyse this file. Try an MP4 under 8 minutes.")}$("ae").disabled=false};
+
+let CUT=false,rawNode=null;
+$("nd").oninput=()=>$("ndv").textContent=$("nd").value;
+function aud(m){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();adest=ac.createMediaStreamDestination();gain=ac.createGain();gain.connect(ac.destination)}}
+function hookRaw(){try{const s=RAW.el.captureStream?RAW.el.captureStream():RAW.el.mozCaptureStream(),tr=s.getAudioTracks();if(!tr.length)return;const src=ac.createMediaStreamSource(new MediaStream(tr)),d=ac.createDelay(2);d.delayTime.value=(+$("nd").value)/1000;src.connect(d);d.connect(adest);rawNode=[src,d]}catch(e){}}
+function unhookRaw(){if(rawNode){try{rawNode[0].disconnect();rawNode[1].disconnect()}catch(e){}rawNode=null}}
+function ovSync(c){(c.ovs||[]).forEach(o=>{const v=o[2],t=c.ct,inside=t>=o[0]&&t<o[1];
+if(!o.warm&&t>=o[0]-.8&&t<o[0]&&v.type==="video"){o.warm=true;v.el.pause();v.el.currentTime=v.in}
+if(inside&&!o.live){o.live=true;whoosh();if(v.type==="video")v.el.play().catch(()=>{})}else if(!inside&&o.live){o.live=false;if(v.type==="video")v.el.pause()}})}
+async function plan(){PRM.pl=[];PRM.sk=[];PRM.ai=false;const TL=RAW&&RAW.el.lines,S=TL?TL.map(x=>x.s):window.SENTS||[],act=[];let c=0;for(let i=0;i<rms.length;i++){if(rms[i]>thr)c+=.05;act.push(c)}
+const cw=[0];S.forEach(s=>cw.push(cw[cw.length-1]+s.trim().split(/\s+/).length));const W=cw[cw.length-1]||1;
+const toT=f=>{const g=f*c,i=act.findIndex(v=>v>=g);return(i<0?rms.length-1:i)*.05};
+const L=b=>b.type==="video"?Math.max(1.5,b.dur-b.in-.2):9;let dec=null;
+if(sampleOK&&S.length&&BR.length&&BR.length<=12){try{const lim=await sample.limits();if(lim.images){const ims=[];for(const b of BR)ims.push(await frameOf(b));
+dec=await sample.json("You are a senior film editor who thinks about viewer psychology. Genre: "+(genre||"Documentary")+". The talking video is already edited, so decide only the B-roll cutaways. First, silently read the whole script and mark each line as hook, setup, evidence, emotion, turn or payoff. Judge every cut in this order: emotion first, then story, then rhythm (Walter Murch). Keep the face on screen for emotion, confession, opinion, the turn and the payoff, because viewers trust a face. Use B-roll on setup and evidence, when the viewer wants to SEE the thing just named. Do not reveal an image before the words raise the curiosity it answers. After a dense stretch, change the picture to refresh attention; after a cutaway, return to the face long enough to reconnect. Vary cutaway lengths so the rhythm is not mechanical: shorter for simple objects, longer for detail. Before answering, review your plan as a critical first-time viewer and remove any cut that feels random, early, repetitive or distracting. In every item also give \"word\": one word copied exactly from its line, the moment the picture should appear. Script lines:\n"+S.slice(0,60).map((s,i)=>(i+1)+". "+s).join("\n")+"\nImages are B-roll 1 to "+BR.length+" in order. For each image decide if it should be used at all (only when it clearly helps the words), the best script line, seconds (2 to 5), and a reason of at most 12 words. Prefer fewer, better cutaways. Rules: keep the speaker on screen for the first 3 seconds and the last 3 seconds; cut away when a concrete thing is named, never during an emotional or personal moment; 2 to 4 seconds is best; never place two similar images back to back; skip anything decorative that does not support the words; if none helps, set use to false for all. Reply only with JSON: [{\"i\":1,\"use\":true,\"line\":3,\"seconds\":3,\"reason\":\"...\"}]",{images:ims,modelTier:"complex"})}}catch(e){}}
+let L0=[];if(Array.isArray(dec)){PRM.ai=true;dec.forEach(x=>{const b=BR[x.i-1];if(!b)return;if(!x.use){PRM.sk.push((b.name.slice(0,18))+": "+(x.reason||"not needed"));return}
+const ln=Math.min(S.length,Math.max(1,Math.round(+x.line||1)));L0.push({...(TL?onWord(TL[ln-1],x.word):{Tr:Math.max(3,toT(cw[ln-1]/W)+.4),len:Math.min(Math.max(2,+x.seconds||3),5)}),b,why:x.reason||"matches this line"})})}
+else{const ph=phrases(rms,thr).map(p=>p[0]).filter(t=>t>=3),D=RAW.dur,n=BR.length,use=Math.max(1.5,Math.min(3.5,(D-4.5-(n-1)*1.5)/n));BR.forEach((b,k)=>{const tg=3+Math.max(0,D-4.5-use)*(k+.5)/n,t=ph.length?ph.reduce((a,c)=>Math.abs(c-tg)<Math.abs(a-tg)?c:a):tg;L0.push({Tr:t,len:use,b,why:"placed at a natural pause in your speech"})})}
+L0.sort((a,b)=>a.Tr-b.Tr);let end=-9;PRM.pl=[];L0.forEach(x=>{x.len=Math.min(x.len,L(x.b));if(x.Tr<end+1.5){x.Tr=end+1.5;x.len=Math.min(x.len,RAW.dur-.8-x.Tr);if(x.len<1.5){PRM.sk.push(x.b.name.slice(0,18)+": no room left in this video");return}}PRM.pl.push(x);end=x.Tr+x.len})}
+function build(){const sg=segs(PRM.gap),Ls=sg.map(([a,b])=>b-a);let keep=0;Ls.forEach(l=>keep+=l);
+const cs=sg.map(([a,b],i)=>({id:++uid,name:CUT?"Part "+(i+1):"Your video",type:"video",url:RAW.url,el:RAW.el,dur:RAW.dur,in:a,out:b,cap:"",ovs:[],kf:{z0:1,z1:1}}));
+const kb=()=>motion();let cuts=0;const used=[];
+if(PRM.on)(PRM.pl||[]).forEach(x=>{const j=sg.findIndex(([a,b])=>x.Tr>=a&&x.Tr<b-1);if(j<0)return;const s=x.Tr-sg[j][0],len=Math.min(Math.max(1,x.len+PRM.len-PRM.len0),Ls[j]-s-.3,L2(x.b));if(len<1)return;cs[j].ovs.push([s,s+len,x.b,kb(),0,len,false]);cuts++;used.push([x.Tr,x.b,x.why])});
+clips=cs;if(MU)MU.g.gain.value=PRM.mus;sel=0;if(window.SENTS&&$("cap").onclick)$("cap").onclick();render();setTimeout(()=>draw(clips[0]),250);
+say("Done: "+cuts+" B-roll cutaway"+(cuts===1?"":"s")+" added to a "+fmt(keep)+" video. Press Play.");
+const n=$("dn");n.textContent="";n.append(el("h2","","Editor’s decisions"));
+const R=[["Your video",CUT?"Long pauses trimmed, breaths kept.":"Left untouched: no cuts, no zoom, no audio changes, so lips stay in sync."],
+["Method",PRM.ai?"I looked at each B-roll picture and your script, then chose where each one helps, and skipped weak ones.":(window.SENTS&&window.SENTS.length?"Picture matching wasn’t available, so B-roll sits at natural pauses.":"No script was added, so B-roll sits at natural pauses. Paste your script in the Plan tab for smarter placement.")]];
+used.forEach(u=>R.push(["B-roll at "+fmt(u[0]),(u[1].desc||u[1].name.slice(0,22))+". "+u[2]]));(PRM.sk||[]).forEach(s=>R.push(["Skipped",s]));
+RT.forEach(x=>R.push(["Repeated line removed",fmt(x.a[0])+" to "+fmt(x.a[1])+" sounded like an earlier try of the line at "+fmt(x.b[0])+". I kept the later take."]));R.push(["Sound",(PRM.sfx?"Light whooshes mark cutaways. ":"No sound effects. ")+(MU?"Music at "+Math.round(PRM.mus*100)+"% under your voice.":"No music added.")]);
+R.push(["Honest note",RAW.el.lines?"B-roll timing follows the words Whisper heard. Check each cutaway, as it can mishear.":"Timing is estimated. Tap Whisper captions to time the edit from your real words."]);
+R.forEach(([a,b])=>{const p=el("p","hint");p.append(el("b","",a+": "),document.createTextNode(b));n.append(p)})}
+function L2(b){return b.type==="video"?Math.max(1.5,b.dur-b.in-.2):9}
+$("ae").onclick=async()=>{const pre=clips.filter(c=>!c.ovs);let rf=$("rawf").files[0],rc=null;CUT=$("cutd").checked;MC=[];
+if(!rf){rc=pre.filter(c=>c.type==="video").sort((a,b)=>b.dur-a.dur)[0];if(!rc){say("Choose your raw video first, or add it with Add clips.");return}}
+$("ae").disabled=true;try{say("Reading your video…");
+if(rf)RAW=await mk(rf,true);else{RAW=rc;RAW.el.muted=false;rf=await fetch(RAW.url).then(r=>r.blob())}
+if(RAW.dur>480){say("This version is built for 3 to 5 minutes. Trim your video to under 8 minutes and try again.");$("ae").disabled=false;return}
+RAW.in=0;RAW.el.muted=false;aud(RAW.el);applyRatio();await spkFocus();say("Listening to your speech rhythm…");await analyse(rf);RT=[];if(CUT){try{say("Looking for repeated lines…");RT=dedupe()}catch(e){}}
+BR=pre.filter(c=>c!==RAW);for(const f of $("brf").files){try{BR.push(await mk(f,false))}catch(e){}}
+MU=null;const mf=$("mf").files[0];if(mf){const a=new Audio(URL.createObjectURL(mf));a.loop=true;await new Promise(r=>{a.onloadedmetadata=r;a.onerror=r});const s=ac.createMediaElementSource(a),g=ac.createGain();s.connect(g);g.connect(gain);g.connect(adest);MU={a,g}}
+PRM={...PROF[genre||"Documentary"],hook:2,on:true};PRM.len0=PRM.len;say("Deciding where B-roll helps…");await plan();build();
+if(!BR.length)say($("st").textContent+" No B-roll found. Choose B-roll or add clips first.")}catch(e){say("Couldn’t analyse this file. Try an MP4 under 8 minutes.")}$("ae").disabled=false};
+
+let CW=1280,CH=720,PK=.5,RF=false;
+function layer(x,k,p,a,cover){const m=x.el,v=x.type==="video",w=v?m.videoWidth:m.naturalWidth,h=v?m.videoHeight:m.naturalHeight;if(!w)return;
+const fit=cover?Math.max(CW/w,CH/h):Math.min(CW/w,CH/h),z=k.z0+(k.z1-k.z0)*ease(p),sc=fit*z,lim=cover?(z-1)*Math.min(CW,CH)*.4:99,cl=u=>Math.max(-lim,Math.min(lim,u));
+cx.save();cx.globalAlpha=a;cx.translate(CW/2+cl((k.px||0)*p),CH/2+cl((k.py||0)*p));cx.drawImage(m,-w*sc/2,-h*sc/2,w*sc,h*sc);cx.restore()}
+function draw(c){cx.fillStyle="#000";cx.fillRect(0,0,CW,CH);if(!c)return;const L=Math.max(.1,c.out-c.in),t=c.ct,p=Math.min(1,Math.max(0,(t||0)/L));
+const ar=x=>x.type==="video"?x.el.videoWidth/x.el.videoHeight:x.el.naturalWidth/x.el.naturalHeight;
+layer(c,c.kf||(c.type==="image"?{z0:1,z1:1.12,px:-30,py:-14}:{z0:1,z1:1}),p,1,Math.abs(ar(c)/(CW/CH)-1)<.25);
+const o=(c.ovs||[]).find(o=>t>=o[0]&&t<o[1]);if(o){const d=PRM.tr==="dissolve"?.3:0,off=o[4]||0,a=d?Math.min(1,off?1:(t-o[0])/d,o[6]?1:(o[1]-t)/d):1;layer(o[2],o[3],(t-o[0]+off)/(o[5]||(o[1]-o[0])),Math.max(0,a),true)}
+if(!VG||VG._w!==CW+"x"+CH){VG=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.4,CW/2,CH/2,Math.max(CW,CH)*.62);VG.addColorStop(0,"rgba(0,0,0,0)");VG.addColorStop(1,"rgba(0,0,0,.3)");VG._w=CW+"x"+CH}cx.fillStyle=VG;cx.fillRect(0,0,CW,CH);
+if(c.cap){cx.save();const rv=ease(Math.min(1,((t==null?9:t)+.01)/.4)),fs=Math.round(CW*.034);cx.beginPath();cx.rect(0,CH-170,CW*rv,130);cx.clip();cx.font="700 "+fs+"px 'Bricolage Grotesque',sans-serif";cx.textAlign="center";const tw=Math.min(CW*.92,cx.measureText(c.cap).width+48);cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(CW/2-tw/2,CH-160,tw,fs*1.7);cx.fillStyle="#fff";cx.fillText(c.cap,CW/2,CH-160+fs*1.22,CW*.88);cx.restore()}}
+function hookRaw(){try{const s=RAW.el.captureStream?RAW.el.captureStream():RAW.el.mozCaptureStream(),tr=s.getAudioTracks();if(!tr.length)return;const src=ac.createMediaStreamSource(new MediaStream(tr)),g=ac.createGain(),lm=ac.createDynamicsCompressor(),hp=ac.createBiquadFilter(),pe=ac.createBiquadFilter(),cm=ac.createDynamicsCompressor(),d=ac.createDelay(2);hp.type="highpass";hp.frequency.value=85;pe.type="peaking";pe.frequency.value=3200;pe.gain.value=2.5;pe.Q.value=1;cm.threshold.value=-26;cm.ratio.value=2.5;cm.attack.value=.01;cm.release.value=.25;g.gain.value=Math.min(8,Math.max(1,.7/PK));lm.threshold.value=-4;lm.ratio.value=20;lm.attack.value=.003;lm.release.value=.1;d.delayTime.value=(+$("nd").value)/1000;src.connect(hp);hp.connect(pe);pe.connect(cm);cm.connect(g);g.connect(lm);lm.connect(d);d.connect(adest);rawNode=[src,d,g,lm]}catch(e){}}
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+for(let len=2;len<=n;len<<=1){const a=-2*Math.PI/len;for(let i=0;i<n;i+=len)for(let k=0;k<len/2;k++){const c=Math.cos(a*k),s=Math.sin(a*k),u=i+k,v=i+k+len/2,tr=re[v]*c-im[v]*s,ti=re[v]*s+im[v]*c;re[v]=re[u]-tr;im[v]=im[u]-ti;re[u]+=tr;im[u]+=ti}}}
+function feats(d,sr){const f=Math.max(1,Math.floor(sr/16000)),n=Math.floor(d.length/f),x=new Float32Array(n);
+for(let i=0;i<n;i++){let s=0;for(let k=0;k<f;k++)s+=d[i*f+k];x[i]=s/f}
+const s2=sr/f,win=Math.round(s2*.025),hop=Math.round(s2*.03),N=512,B=24,out=[];
+const mel=h=>2595*Math.log10(1+h/700),inv=m=>700*(Math.pow(10,m/2595)-1),lo=mel(100),hi=mel(Math.min(7000,s2/2-100)),ed=[];for(let b=0;b<=B+1;b++)ed.push(Math.floor(inv(lo+(hi-lo)*b/(B+1))/s2*N));
+const re=new Float32Array(N),im=new Float32Array(N);
+for(let p=0;p+win<=n;p+=hop){re.fill(0);im.fill(0);for(let i=0;i<win;i++)re[i]=x[p+i]*(.54-.46*Math.cos(2*Math.PI*i/(win-1)));fft(re,im);
+const v=new Float32Array(B);for(let b=0;b<B;b++){let e=0;for(let k=ed[b];k<ed[b+2]&&k<N/2;k++)e+=re[k]*re[k]+im[k]*im[k];v[b]=Math.log(e+1e-10)}out.push(v)}return out}
+function phrases(rms,thr){const o=[];let s=-1,l=-1;for(let i=0;i<rms.length;i++){if(rms[i]>thr){if(s<0)s=i;l=i}else if(s>=0&&i-l>10){if((l-s+1)*.05>=.8)o.push([s*.05,(l+1)*.05]);s=-1}}if(s>=0&&(l-s+1)*.05>=.8)o.push([s*.05,(l+1)*.05]);return o}
+function norm(F,a,b){const s=F.slice(Math.floor(a/.03),Math.floor(b/.03)),B=24,m=new Float32Array(B),v=new Float32Array(B);s.forEach(r=>r.forEach((x,i)=>m[i]+=x/s.length));s.forEach(r=>r.forEach((x,i)=>v[i]+=(x-m[i])**2/s.length));return s.map(r=>r.map((x,i)=>(x-m[i])/(Math.sqrt(v[i])+1e-3)))}
+function dtw(q,r){const n=q.length,m=r.length,I=1e9;let P=new Float32Array(m+1).fill(I),C=new Float32Array(m+1);P[0]=0;
+for(let i=1;i<=n;i++){C.fill(I);for(let j=1;j<=m;j++){let c=0;for(let k=0;k<24;k++){const d=q[i-1][k]-r[j-1][k];c+=d*d}c=Math.sqrt(c/24);C[j]=c+Math.min(P[j],C[j-1],P[j-1])}[P,C]=[C,P]}
+let best=I;for(let j=1;j<=m;j++)best=Math.min(best,P[j]);return best/n}
+function findRetakes(d,sr,rms,thr,T){const F=feats(d,sr),ph=phrases(rms,thr),N=ph.map(([a,b])=>norm(F,a,b)),res=[],dist=[];
+for(let i=0;i<ph.length;i++)for(let j=i+1;j<ph.length&&ph[j][0]-ph[i][1]<30;j++){const da=ph[i][1]-ph[i][0],db=ph[j][1]-ph[j][0];if(da/db<.45||da/db>1.25)continue;const q=N[i].filter((_,k)=>k%2===0),r=N[j].filter((_,k)=>k%2===0),s=dtw(q,r);dist.push([i,j,+s.toFixed(3)]);if(s<T)res.push({a:ph[i],b:ph[j],s})}
+return{res,dist,ph}}
+
+
+let DEC=null,RT=[];
+function dedupe(){const r=findRetakes(DEC[0],DEC[1],rms,thr,.62).res;let tot=0;rms.forEach(v=>{if(v>thr)tot++});const keep=[];let cut=0;
+r.forEach(x=>{if(keep.some(k=>k.a[0]===x.a[0]))return;keep.push(x);cut+=Math.round((x.a[1]-x.a[0])/.05)});
+if(cut>tot*.3)return[];keep.forEach(x=>{for(let i=Math.floor(x.a[0]/.05);i<Math.min(rms.length,Math.ceil(x.a[1]/.05));i++)rms[i]=0});return keep}
+
+const GRS={natural:{c:1.08,s:1.12,b:1.02},cine:{c:1.15,s:1.08,b:.98,t:["rgba(0,110,140,.3)","rgba(255,140,60,.22)"]},warm:{c:1.05,s:1.1,sep:.18,hue:-6,b:1.03,t:["rgba(255,150,60,.16)","rgba(255,150,60,.16)"]},cool:{c:1.08,s:.92,hue:8,t:["rgba(40,110,200,.16)","rgba(40,110,200,.16)"]},vivid:{c:1.12,s:1.4},faded:{c:.9,s:.85,b:1.06,t:["rgba(255,235,210,.14)","rgba(255,235,210,.14)"]},bw:{gray:1,c:1.15}};
+const GI=()=>(+$("gi").value)/100;
+function gfilter(){const g=GRS[$("gr").value];if(!g||typeof cx.filter!=="string")return"none";const I=GI(),m=v=>(1+(v-1)*I).toFixed(3);return"contrast("+m(g.c||1)+") saturate("+m(g.s||1)+") brightness("+m(g.b||1)+")"+(g.sep?" sepia("+(g.sep*I).toFixed(2)+")":"")+(g.hue?" hue-rotate("+Math.round(g.hue*I)+"deg)":"")+(g.gray?" grayscale("+I.toFixed(2)+")":"")}
+let MI=0;function motion(){const Z=PRM.z||.06,s=Math.random()<.5?-1:1,A=["scalein","slide","pop","fade","push"],m=$("mot").value,k=m==="auto"?A[MI++%A.length]:m,o={z0:1,z1:1+Z,px:s*20,py:-s*6,in:"fade",out:"fade",dir:s};
+if(k==="fade")o.z1=1+Z*.5;if(k==="slide"){o.in="slide";o.out="slide"}if(k==="scalein"){o.z0=1.18;o.z1=1}if(k==="scaleout"){o.z0=1;o.z1=1.18}if(k==="pop")o.in="pop";if(k==="push")o.z1=1+Z*2.2;if(k==="pull"){o.z0=1+Z*2.2;o.z1=1}
+if(k==="cut"){o.in="none";o.out="none";o.z0=1;o.z1=1;o.px=0;o.py=0}return o}
+const dd=t=>t==="whip"?.15:t==="iris"?.4:t==="blur"||t==="wipe"?.3:.25;
+function layer(x,k,p,a,cover,f){f=f||{};const m=x.el,v=x.type==="video",w=v?m.videoWidth:m.naturalWidth,h=v?m.videoHeight:m.naturalHeight;if(!w)return;
+const fit=cover?Math.max(CW/w,CH/h):Math.min(CW/w,CH/h),z=k.z0+(k.z1-k.z0)*ease(p),sc=fit*z*(f.s||1),lim=cover?(z-1)*Math.min(CW,CH)*.4:99,cl=u=>Math.max(-lim,Math.min(lim,u));
+cx.save();cx.globalAlpha=Math.max(0,a);if(typeof cx.filter==="string"){const q=m.fix,g=gfilter();cx.filter=q?(g==="none"?"":g+" ")+"brightness("+q.b+") contrast("+q.c+") saturate("+q.s+")":g}if(f.bl&&typeof cx.filter==="string")cx.filter=(cx.filter==="none"?"":cx.filter+" ")+"blur("+f.bl.toFixed(1)+"px)";(f.cl||[]).forEach(q=>{cx.beginPath();if(q[0]==="r")cx.rect(q[1],0,q[2],CH);else cx.arc(CW/2,CH/2,q[1],0,7);cx.clip()});const _px=cl((k.px||0)*p),_py=cl((k.py||0)*p),_fo=focOff(m,w,h,sc,_px,_py,cover);cx.translate(CW/2+_px+_fo[0]+(f.ox||0),CH/2+_py+_fo[1]+(f.oy||0));if(f.rot)cx.rotate(f.rot);cx.drawImage(m,-w*sc/2,-h*sc/2,w*sc,h*sc);cx.restore()}
+function draw(c){cx.fillStyle="#000";cx.fillRect(0,0,CW,CH);if(!c)return;const L=Math.max(.1,c.out-c.in),t=c.ct,p=Math.min(1,Math.max(0,(t||0)/L));
+const ar=x=>x.type==="video"?x.el.videoWidth/x.el.videoHeight:x.el.naturalWidth/x.el.naturalHeight;
+layer(c,punchKf(c)||c.kf||(c.type==="image"?{z0:1,z1:1.12,px:-30,py:-14}:{z0:1,z1:1}),p,1,RF||Math.abs(ar(c)/(CW/CH)-1)<.25);
+const o=(c.ovs||[]).find(o=>t>=o[0]&&t<o[1]);if(o){const k=o[3]||{},off=o[4]||0,tot=o[5]||(o[1]-o[0]),u=t-o[0]+off,cp=x=>Math.min(1,Math.max(0,x)),ei=off?1:ease(cp(u/dd((o[2].el.anim||{}).in))),eo=o[6]?1:ease(cp((tot-u)/dd((o[2].el.anim||{}).out)));let al=1,sc=1,ox=0;
+const A=o[2].el.anim,I=A?A.in:k.in,O=A?A.out:k.out,d=k.dir||1;let oy=0;
+if(I==="fade"||I==="pop"||I==="zoom"||I==="rise")al*=ei;if(I==="pop")sc*=.86+.14*ei;if(I==="zoom")sc*=1.18-.18*ei;if(I==="slide")ox+=(1-ei)*CW*d;if(I==="rise")oy+=(1-ei)*CH*.12;
+if(eo<1){if(O==="fade"||O==="shrink"||O==="zoom"||O==="drop")al*=eo;if(O==="shrink")sc*=.86+.14*eo;if(O==="zoom")sc*=1+.18*(1-eo);if(O==="slide")ox-=(1-eo)*CW*d;if(O==="drop")oy+=(1-eo)*CH*.12}
+let rot=0,bl=0;const cl2=[],RR=Math.hypot(CW,CH)/2;
+if(I==="whip"){ox+=(1-ei)*CW*d*1.2;bl+=(1-ei)*14}if(O==="whip"&&eo<1){ox-=(1-eo)*CW*d*1.2;bl+=(1-eo)*14}
+if(I==="blur"){bl+=(1-ei)*18;al*=ei}if(O==="blur"&&eo<1){bl+=(1-eo)*18;al*=eo}
+if(I==="tilt"){rot+=(1-ei)*.07;sc*=1.08-.08*ei;al*=ei}
+if(I==="wipe"&&ei<1)cl2.push(["r",0,CW*ei]);if(O==="wipe"&&eo<1)cl2.push(["r",CW*(1-eo),CW*eo]);
+if(I==="iris"&&ei<1)cl2.push(["c",RR*ei]);if(O==="iris"&&eo<1)cl2.push(["c",RR*eo]);
+layer(o[2],k,u/tot,al,true,{s:sc,ox,oy,rot,bl,cl:cl2});
+const fl=(I==="flash"?Math.max(0,1-u/.2):0)+(O==="flash"?Math.max(0,1-(tot-u)/.2):0);if(fl>0){cx.save();cx.globalAlpha=Math.min(.85,fl);cx.fillStyle="#fff";cx.fillRect(0,0,CW,CH);cx.restore()}}
+const g=GRS[$("gr").value];if(g&&g.t){const gr=cx.createLinearGradient(0,0,0,CH);gr.addColorStop(0,g.t[0]);gr.addColorStop(1,g.t[1]);cx.save();cx.globalCompositeOperation="soft-light";cx.globalAlpha=GI();cx.fillStyle=gr;cx.fillRect(0,0,CW,CH);cx.restore()}
+if(!VG||VG._w!==CW+"x"+CH){VG=cx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*.4,CW/2,CH/2,Math.max(CW,CH)*.62);VG.addColorStop(0,"rgba(0,0,0,0)");VG.addColorStop(1,"rgba(0,0,0,.3)");VG._w=CW+"x"+CH}cx.fillStyle=VG;cx.fillRect(0,0,CW,CH);
+if(c.el&&c.el.scenes)drawScene(c.el.scenes,c.in+(t||0));if(c.el&&c.el.lts)drawLT(c.el.lts,c.in+(t||0));if(c.el&&c.el.nums)numPop(c.el.titles&&c.el.titles.length?c.el.titles:c.el.nums,c.in+(t||0));const cap=c.el&&c.el.words?wcap(c.el.words,c.in+(t||0)):c.cap;if(cap){cx.save();const rv=ease(Math.min(1,((t==null?9:t)+.01)/.4)),fs=Math.round(CW*.034);cx.beginPath();cx.rect(0,CH-170,CW*rv,130);cx.clip();cx.font="700 "+fs+"px 'Bricolage Grotesque',sans-serif";cx.textAlign="center";const tw=Math.min(CW*.92,cx.measureText(cap).width+48);cx.fillStyle="rgba(0,0,0,.65)";cx.fillRect(CW/2-tw/2,CH-160,tw,fs*1.7);cx.fillStyle="#fff";cx.fillText(cap,CW/2,CH-160+fs*1.22,CW*.88);cx.restore()}}
+const wcap=(G,t)=>{const g=G.find(g=>t>=g.a-.05&&t<=g.b+.25);return g?g.s:""};
+const groupWords=W=>{const G=[];let g=null;for(const w of W){const a=w.timestamp[0],b=w.timestamp[1]??a+.4,x=w.text.trim();if(!x)continue;
+if(!g||g.n>=5||a-g.b>.6||/[.?!۔]$/.test(g.s)||g.s.length+x.length>34){g={a,b,s:x,n:1};G.push(g)}else{g.s+=" "+x;g.b=b;g.n++}}return G};
+let asr=null;
+const groqKey=()=>{try{return localStorage.getItem("qk")||""}catch(e){return""}};
+let FAST=false;
+const nudge=d=>{if(!PRM.pl||!PRM.pl.length||!RAW){$("whs").textContent="Run Auto-edit first.";return}PRM.pl.forEach(x=>{x.Tr=Math.max(3,x.Tr+d)});build();RAW.el.nd=(RAW.el.nd||0)+d;$("whs").textContent="B-roll moved "+(d<0?"earlier":"later")+" by 0.3 s (total "+RAW.el.nd.toFixed(1)+" s). Press Play to check."};
+$("nde").onclick=()=>nudge(-.3);$("ndl").onclick=()=>nudge(.3);
+setTimeout(()=>{const old=$("ae").onclick;$("ae").onclick=async()=>{await old();if(!$("aw").checked||!RAW||!clips.length)return;
+if(!groqKey()){$("whs").textContent="Auto-edit done. For one-tap Whisper, tap Fast captions once to save your key. Or tap Slow captions.";return}FAST=true;await $("wh").onclick()}},0);
+const askKey=()=>{const v=prompt("Paste your free Groq key once. It is saved in this browser. Your video’s SOUND is sent to Groq. Leave empty to remove it.");if(v===null)return groqKey();try{localStorage.setItem("qk",v.trim())}catch(e){}$("whs").textContent=v.trim()?"Fast key saved.":"Fast key removed.";return v.trim()};
+$("gqc").onclick=askKey;
+$("gqk").onclick=()=>{if($("wh").disabled||!(groqKey()||askKey()))return;FAST=true;$("wh").onclick()};
+$("wh").addEventListener("click",()=>{FAST=false},true);
+async function groq(pcm,lang,key){const n=pcm.length,d=new DataView(new ArrayBuffer(44+n*2)),str=(o,t)=>[...t].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+str(0,"RIFF");d.setUint32(4,36+n*2,true);str(8,"WAVEfmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,16000,true);d.setUint32(28,32000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,"data");d.setUint32(40,n*2,true);
+for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.max(-1,Math.min(1,pcm[i]))*32767,true);
+if(d.byteLength>24e6)throw Error("video longer than about 12 minutes");
+const f=new FormData();f.append("file",new Blob([d],{type:"audio/wav"}),"a.wav");f.append("model","whisper-large-v3");f.append("language",{english:"en",urdu:"ur",hindi:"hi"}[lang]);f.append("response_format","verbose_json");f.append("timestamp_granularities[]","word");f.append("timestamp_granularities[]","segment");
+const res=await fetch("https://api.groq.com/openai/v1/audio/transcriptions",{method:"POST",headers:{Authorization:"Bearer "+key},body:f});if(!res.ok)throw Error("Groq "+res.status);const j=await res.json();
+const W=(j.words||[]).map(w=>({text:w.word,timestamp:[w.start,w.end]}));if(!W.length)throw Error("no words");
+for(const g of j.segments||[]){const p=(g.text.trim().match(/[.?!۔]$/)||[])[0],w=p&&W.filter(w=>w.timestamp[0]<g.end-.05).pop();if(w&&!/[.?!۔]$/.test(w.text))w.text+=p}
+return{chunks:W}}
+const wkey=x=>String(x||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,"");
+const k4=k=>/^(stat|donut|quote)$/.test(k)?1:k==="line"?6:k==="versus"?2:4;
+async function direct(lines){if(!sampleOK)throw 0;const W=[];lines.forEach(l=>l.w.forEach(w=>W.push(w)));if(!W.length||W.length>2500)throw 0;
+const dur0=RAW.dur||W[W.length-1].a+1;
+const ims=[];for(const b of BR.slice(0,12))ims.push(await frameOf(b,512));
+let IMD=ims,SB=null;try{const F=[];for(const b of BR.slice(0,12))F.push(await frameFull(b,512));IMD=F;SB=RAW.el.sblob||null;if(SB)IMD=F.concat([SB])}catch(e){IMD=ims;SB=null}
+let DS="",VOC=[];try{const d=await sample.json("You are a picture researcher for a video editor. Images are B-roll clips 0 to "+(ims.length-1)+" in order."+(SB?" The LAST image (index "+ims.length+") is a frame of the speaker, not B-roll.":"")+" For each B-roll clip, say what it shows in under 12 words, copy any visible text or logo exactly, and give its mood and the ideas or words in a script it could illustrate, including metaphorical uses. Also give fx and fy: the centre of its main subject as a number from 0 to 1 (fx from the left edge, fy from the top edge; use 0.5 and 0.5 if there is no clear subject). "+(SB?"In speaker give fx and fy of the speaker's face. ":"")+"Reply only JSON: {\"clips\":[{\"i\":0,\"shows\":\"\",\"text\":\"\",\"mood\":\"\",\"illustrates\":\"\",\"fx\":0.5,\"fy\":0.5}]"+(SB?",\"speaker\":{\"fx\":0.5,\"fy\":0.4}":"")+"}",{images:IMD});
+FOC(d,SB);VOC=(d.clips||[]).flatMap(c=>String(c.text||"").split(/\s+/)).filter(x=>x.replace(/[^\p{L}\p{N}]/gu,"").length>=5);DS=(d.clips||[]).map(c=>"Clip "+c.i+": "+c.shows+(c.text?" [text: "+c.text+"]":"")+"; mood: "+c.mood+"; can illustrate: "+c.illustrates).join("\n")}catch(e){}
+
+{const k2=x=>String(x||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),lev=(p,q)=>{const d=Array.from({length:p.length+1},(_,i)=>[i]);for(let j=1;j<=q.length;j++)d[0][j]=j;for(let i=1;i<=p.length;i++)for(let j=1;j<=q.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(p[i-1]===q[j-1]?0:1));return d[p.length][q.length]},fx=[];
+W.forEach(w=>{const k=k2(w.x);if(k.length<5)return;for(const v of VOC){const kv=k2(v);if(!kv||kv===k||kv[0]!==k[0])continue;if(1-lev(k,kv)/Math.max(k.length,kv.length)>=.65){const old=w.x.replace(/[^\p{L}\p{N}]+/gu,"");fx.push([old,v.replace(/[^\p{L}\p{N}]+/gu,"")]);w.x=w.x.replace(old,v.replace(/[^\p{L}\p{N}]+/gu,""));break}}});
+if(fx.length){lines.forEach(l=>{l.s=l.w.map(w=>w.x).join(" ")});(RAW.el.words||[]).forEach(g=>{fx.forEach(([o,n])=>{g.s=g.s.split(o).join(n)})})}}
+const minT=dur0<75?1.2:3;
+const K=x=>String(x||"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),KW=W.map(w=>K(w.x)),end=i=>i+1<W.length?Math.min(W[i+1].a,W[i].a+.8):W[i].a+.6,
+text=lines.map(l=>"["+l.a.toFixed(1)+"s] "+l.w.map(w=>w.x).join(" ")).join("\n"),
+find=(p,f0=0)=>{const q=String(p||"").split(/\s+/).map(K).filter(Boolean);if(!q.length)return-1;for(let i=f0;i<=KW.length-q.length;i++)if(q.every((x,j)=>KW[i+j]===x))return i;return-1};
+const PBm={"Documentary":"Calm pacing. Let strong lines breathe. B-roll adds evidence or atmosphere, one idea per cutaway. Avoid flashy graphics.","Investigative":"Evidence first: names, documents and numbers get graphics. Serious, tense, slower pacing. Never imply proof that is not spoken.","History / Science":"Show what is described: places, objects, people, processes. Use timelines and steps for sequences, and keep a steady, curious pace.","Explainer":"Clear and quick: every new idea gets a visual, use steps, lines, bars and donuts, and recap the key point near the end.","Interview":"Protect the face. Few, brief cutaways. Names get lower thirds. No flashy motion.","News":"Fast and factual: lower thirds, numbers and locations. Short cutaways.","Commentary":"Personality first. Punch-ins on opinions. B-roll as proof or a joke, kept short."},
+PBt="Editing playbook for "+(genre||"Documentary")+": "+(PBm[genre]||PBm.Documentary)+" "+(dur0<75?"This is short-form (about "+Math.round(dur0)+" s): hook within 2 seconds, change the visual every 2 to 4 seconds, make graphics bold and large.":"This is long-form (about "+Math.round(dur0)+" s): change the visual every 6 to 10 seconds, build tension and let key lines land on the face.")+" Be honest about doubt: if you are not sure a picture fits, give a low conf.";
+const r=await sample.json(`You are an experienced ${genre||"Documentary"} editor with a feel for viewer psychology. Below is a speaker's real transcript with line start times. The attached images are the editor's B-roll clips 0 to ${ims.length-1} in order.
+${DS?"What each clip shows:\n"+DS+"\n":""}
+${PBt}
+${RBK(RAW.dur||0)}
+Transcript:
+${text}
+
+"conf" is 1 to 10, how sure you are it fits. Also choose "in" (cut, fade, pop, zoom, rise, slide, whip, wipe, iris, blur, flash, tilt) and "out" (cut, fade, shrink, zoom, drop, slide, whip, wipe, iris, blur, flash) for each place, as a retention-minded editor: a hard cut or flash for a shocking fact or reveal, whip or slide for energetic moves and lists, pop or zoom to emphasise an object or logo, fade or blur for reflective or emotional moments, wipe or iris for a change of time or place. Exit fast, and vary them: never the same "in" twice in a row, and match the energy of the sentence. For EVERY clip, find the 1 to 3 best places in the transcript to show it, and score each place 1 to 10 (10 = the speaker names or describes exactly what the picture shows, 5 = a related idea or mood, 2 = only a visual pause). Use literal matches first: logos, names, products, places, numbers, events. For abstract or atmospheric clips use metaphor, emotion or a reflective pause. Give each place as "say": 2 to 5 consecutive words copied EXACTLY from the transcript, the FIRST of which is the exact word that names or triggers what the picture shows (the name, logo, number or place), never just the start of the sentence. A picture that shows a name, logo, number or place must appear exactly when it is spoken, never earlier or later, and "endSay": the last 1 to 3 words of the spoken thought this picture illustrates, copied exactly, and "seconds": how long the picture stays, 1 to 8, YOUR decision from the speech and viewer psychology. A name, logo or number is read in 1 to 2 s. A simple object or idea needs 2 to 3 s. A described scene, process or story beat stays until the sentence finishes, up to 8 s. Never cut away in the middle of a phrase; end on a breath or the last word of the idea. Vary the lengths so the rhythm does not feel mechanical. The picture ends at endSay, so choose endSay to match your seconds. Not in the first second, and avoid confessions, personal opinions and the payoff, where the face matters more. "say" must stay inside ONE transcript line (never run across the start of the next [time] line), and its first word must be a name, noun, number or action word, never a word like a, the, another, and, so, this. Do not invent words.
+Also suggest a punch-in (a slight zoom on the speaker for a key sentence, "say" and "endSay", at most one per 15 seconds) and titles of 1 to 4 words taken exactly from the transcript for a key name, number or idea ("say" and "text", at most one per 10 seconds). Also give lower thirds: the first time the speaker names a person, company, place or event worth identifying, "say" is the exact words where it is first said, "title" is that name copied exactly from the transcript, and optional "sub" is up to 5 more words copied exactly from the transcript (such as a year or place), or empty. Never add facts that are not spoken. Also design motion scenes, full-screen animated graphics that the editor shows for 3 to 5 seconds when the speaker gives numbers, a comparison, a sequence of dates or a list: "kind" is "stat" (one big number, items [{"l":"label","v":"60%"}]), "bars" (2 to 4 numeric bars to compare, items with "l" and a numeric "v"), "timeline" (2 to 4 dated events, "l" is the date and "v" a 2 to 4 word label) or "list" (2 to 4 short points, "l" only), "line" (a trend of 3 to 6 numeric points over time, "l" the time label, "v" the number), "donut" (one share, items [{"l":"label","v":"35%"}]), "steps" (a process of 2 to 4 short steps, "l" only), "versus" (exactly 2 items to contrast, "l" the name and "v" a short phrase) or "quote" (one key sentence of 4 to 12 words copied exactly from the transcript in items[0].l). Decide like a motion designer: make a scene only where a picture explains the idea better than the face and voice, and choose the kind that fits the idea's structure: change over time is line, a share of a whole is donut, a process is steps, a contrast is versus, a count or size is stat or bars. "say" is the exact words where it starts, "title" is a short heading, "seconds" 3 to 5. Every number must be spoken in the transcript. At most one scene per 12 seconds, and leave it out if nothing suits.
+Reply only JSON: {"summary":"max 12 words","clips":[{"clip":0,"anchors":[{"say":"","endSay":"","score":0,"conf":0,"in":"","out":"","seconds":2,"why":"short"}]}],"punch":[{"say":"","endSay":""}],"titles":[{"say":"","text":""}],"lowerThirds":[{"say":"","title":"","sub":""}],"scenes":[{"say":"","kind":"stat","title":"","items":[{"l":"","v":""}],"seconds":4}]}`,{images:ims,modelTier:"complex"});
+const AM=$("bamt").value,GP=AM==="many"?.4:.1,dur=RAW.dur||W[W.length-1].a+1,cap=Math.max(1,Math.floor((dur-3)/({few:5,normal:3.5,many:2.5}[AM]||3.5))),cand=[];
+(r.clips||[]).forEach(c=>{if(!BR[c.clip])return;(c.anchors||[]).slice(0,3).forEach(a=>{let f=find(a.say);if(f<0||(+a.conf||5)<4)return;{let n=0;while(n<3&&f<W.length-1&&STOPW.has(KW[f])){f++;n++}}let t=find(a.endSay,f);const noEnd=t<0,sec=Math.min(8,Math.max(0,+a.seconds||0));if(t<0)t=Math.min(W.length-1,f+4);cand.push({clip:c.clip,from:f,to:Math.max(f,t),noEnd,sec,score:+a.score||5,tin:String(a.in||""),tout:String(a.out||""),why:String(a.why||"").slice(0,60),say:String(a.say)})})});
+cand.sort((x,y)=>y.score-x.score);const used=new Set(),pl=[];
+for(const c of cand){if(pl.length>=cap||used.has(c.clip))continue;const ta=W[c.from].a-.3;if(ta<minT-.6)continue;const Tr=Math.max(minT,ta);let len=(c.noEnd&&c.sec)?c.sec:end(c.to)-Tr;len=Math.min(8,Math.max(1,len),dur-1-Tr);const mods=[];let ok=len>=1;
+for(const p of pl){if(!(Tr<p.Tr+p.len+GP&&Tr+len+GP>p.Tr))continue;if(Tr>=p.Tr){const nl=Tr-(GP-.05)-p.Tr;if(nl>=1)mods.push([p,nl]);else ok=false}else{const nl=p.Tr-(GP-.05)-Tr;if(nl>=1)len=nl;else ok=false}}
+if(!ok)continue;mods.forEach(([p,nl])=>{p.len=nl});used.add(c.clip);pl.push({Tr,len,b:BR[c.clip],why:c.why||"fits these words",say:c.say,n:c.clip+1,sc:c.score,tin:c.tin,tout:c.tout})}
+pl.sort((x,y)=>x.Tr-y.Tr);
+const hid=(x,y)=>pl.some(p=>x<p.Tr+p.len&&y>p.Tr);
+PRM.pl=pl;PRM.sk=[];PRM.ai=true;PRM.len0=PRM.len;
+RAW.el.punch=(r.punch||[]).map(p=>{const f=find(p.say);if(f<0)return null;let t=find(p.endSay,f);if(t<0)t=f+5;return[W[f].a-.05,end(Math.min(t,W.length-1))]}).filter(p=>p&&!hid(p[0],p[1]));
+RAW.el.titles=(r.titles||[]).map(t=>({f:find(t.say),s:String(t.text||"").slice(0,32)})).filter(t=>t.f>=0&&t.s&&t.s.split(/\s+/).every(x=>KW.includes(K(x)))&&!hid(W[t.f].a,W[t.f].a+2)).map(t=>({a:W[t.f].a,s:t.s,d:2}));
+const inT=x=>x.split(/\s+/).every(y=>KW.includes(K(y)));let lastLT=-99;
+RAW.el.lts=(r.lowerThirds||[]).map(l=>({f:find(l.say),t:String(l.title||"").slice(0,40),s:String(l.sub||"").slice(0,40)})).filter(l=>l.f>=0&&l.t&&inT(l.t)&&W[l.f].a>=1&&!hid(W[l.f].a,W[l.f].a+3)).sort((x,y)=>x.f-y.f).filter(l=>{const a=W[l.f].a;if(a-lastLT<12)return false;lastLT=a;return true}).slice(0,Math.max(1,Math.floor(dur/15))).map(l=>({a:W[l.f].a,t:l.t,s:l.s&&inT(l.s)?l.s:"",d:3}));
+const spoken=new Set((text.match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,/g,""))),numsOK=sc=>{const tk=(JSON.stringify([sc.t,sc.items]).match(/\d+(?:[.,]\d+)*/g)||[]).map(x=>x.replace(/,/g,""));if(!tk.every(x=>spoken.has(x)))return false;const nv=x=>parseFloat(String(x.v).replace(/[^\d.]/g,""));if(sc.k==="stat")return/\d/.test(sc.items[0].v);if(sc.k==="bars")return sc.items.length>1&&sc.items.every(x=>nv(x)>0);if(sc.k==="line")return sc.items.length>2&&sc.items.every(x=>nv(x)>=0&&/\d/.test(x.v));if(sc.k==="donut"){const v=nv(sc.items[0]);return v>0&&v<=100}if(sc.k==="versus")return sc.items.length===2;if(sc.k==="quote"){const q=sc.items[0].l;return q.split(/\s+/).length>=3&&inT(q)}if(sc.k==="timeline"||sc.k==="steps")return sc.items.length>1;return true};
+let lastSc=-99;RAW.el.scenes=(r.scenes||[]).map(sc=>({f:find(sc.say),k:sc.kind,t:String(sc.title||"").slice(0,40),items:(sc.items||[]).slice(0,k4(sc.kind)).map(i=>({l:String(i.l||"").slice(0,28),v:String(i.v||"").slice(0,16)})),d:Math.min(5,Math.max(3,+sc.seconds||4))})).filter(sc=>sc.f>=0&&["stat","bars","timeline","list","line","donut","steps","versus","quote"].includes(sc.k)&&sc.t&&sc.items.length&&numsOK(sc)&&W[sc.f].a>=2).sort((x,y)=>x.f-y.f).filter(sc=>{const a=W[sc.f].a-.1,b=a+sc.d,ov=z=>z.some(q=>a<q.a+q.d&&b>q.a);if(hid(a,b)||ov(RAW.el.lts||[])||ov(RAW.el.titles||[])||a-lastSc<10)return false;lastSc=a;return true}).slice(0,Math.max(1,Math.floor(dur/12))).map(sc=>({a:W[sc.f].a-.1,k:sc.k,t:sc.t,items:sc.items,d:sc.d}));
+const evs=()=>[...pl.map(p=>[p.Tr,p.Tr+p.len]),...(RAW.el.scenes||[]).map(z=>[z.a,z.a+z.d]),...(RAW.el.lts||[]).map(z=>[z.a,z.a+z.d]),...(RAW.el.titles||[]).map(z=>[z.a,z.a+z.d]),...(RAW.el.punch||[])].sort((x,y)=>x[0]-y[0]),
+gaps=()=>{let pv=0;const g=[];evs().forEach(e=>{if(e[0]-pv>0)g.push([pv,e[0]]);pv=Math.max(pv,e[1])});if(dur-pv>0)g.push([pv,dur]);return g};
+let filled=0;for(let k=0;k<4;k++){const rem=BR.slice(0,12).map((b,i)=>i).filter(i=>!used.has(i));if(!rem.length)break;let done=false;
+for(const big of gaps().filter(g=>g[1]-g[0]>9).sort((x,y)=>(y[1]-y[0])-(x[1]-x[0]))){const pk=cand.filter(c=>rem.includes(c.clip)&&c.score>=5&&W[c.from].a>big[0]+1&&W[c.from].a<big[1]-3).sort((x,y)=>y.score-x.score)[0];if(!pk)continue;const f=pk.from,Tr=Math.max(minT,big[0]+.3,W[f].a-.3),len=Math.min(Math.max(1,(pk.noEnd&&pk.sec)?pk.sec:end(pk.to)-Tr),8,big[1]-.3-Tr);if(len<1||hid(Tr-.3,Tr+len+.3))continue;used.add(pk.clip);filled++;pl.push({Tr,len,b:BR[pk.clip],why:"pacing: matches these words and refreshes a long stretch",say:W[f].x,n:pk.clip+1,sc:pk.score,tin:pk.tin,tout:pk.tout});done=true;break}
+if(!done)break}
+pl.sort((x,y)=>x.Tr-y.Tr);
+{const IN=["cut","fade","pop","zoom","rise","slide","whip","wipe","iris","blur","flash","tilt"],OUT=["cut","fade","shrink","zoom","drop","slide","whip","wipe","iris","blur","flash"];let pi="",po="";
+pl.forEach((p,i)=>{let a=IN.includes(p.tin)?p.tin:IN[(i*5+3)%IN.length],b=OUT.includes(p.tout)?p.tout:OUT[(i*3+1)%OUT.length];if(a===pi)a=IN[(IN.indexOf(a)+4)%IN.length];if(b===po)b=OUT[(OUT.indexOf(b)+3)%OUT.length];p.b.el.anim={in:a,out:b};pi=a;po=b})}
+const fm=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"),G=gaps(),longest=Math.round(G.reduce((m,g)=>Math.max(m,g[1]-g[0]),0)),first=evs()[0]?evs()[0][0]:dur,
+card="EDIT SCORECARD\nFirst visual change: "+fm(first)+(first>6?" (a hook visual in the first 5 s helps)":"")+"\nLongest stretch with no visual change: "+longest+" s"+(longest>10?" (over the 10 s target)":" (good)")+"\nVisual changes: "+evs().length+" in "+Math.round(dur)+" s\nClips used: "+used.size+" of "+Math.min(BR.length,12)+(filled?"\nPacing guard added "+filled+" cutaway"+(filled>1?"s":"")+" to long face-only stretches":"")+"\n\n";
+const miss=BR.slice(0,12).map((b,i)=>i).filter(i=>!used.has(i)),why=i=>cand.some(c=>c.clip===i)?(pl.length>=cap?"limit reached (choose B-roll: more)":"clashes with another"):"no matching words",
+f2=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0"),box=$("whr");
+box.style.cssText="white-space:pre-wrap;font-size:.85rem;line-height:1.5;margin-top:10px";
+box.textContent=card+"WHAT WHISPER HEARD\n"+lines.map(l=>f2(l.a)+"  "+l.s).join("\n")+"\n\nB-ROLL PLACEMENTS\n"+(pl.map(p=>f2(p.Tr)+"  clip "+p.n+" on “"+p.say+"” (score "+p.sc+"): "+p.why+(p.b.el.anim?" ["+p.b.el.anim.in+" in, "+p.b.el.anim.out+" out]":"")).join("\n")||"none")+(miss.length?"\n\nNOT USED\n"+miss.map(i=>"clip "+(i+1)+": "+why(i)).join("\n"):"")+"\n\nMOTION SCENES: "+(RAW.el.scenes.map(t=>f2(t.a)+" "+t.k+" “"+t.t+"”").join(", ")||"none")+"\n\nLOWER THIRDS: "+(RAW.el.lts.map(t=>f2(t.a)+" “"+t.t+(t.s?" | "+t.s:"")+"”").join(", ")||"none")+"\n\nTITLES: "+(RAW.el.titles.map(t=>f2(t.a)+" “"+t.s+"”").join(", ")||"none");
+return String(r.summary||"").slice(0,90)+" Used "+used.size+" of "+Math.min(BR.length,12)+" clips; a "+Math.round(dur)+" s video has room for about "+cap+"."}
+const punchKf=(c)=>{const t=c.in+(c.ct||0);return c.el&&c.el.punch&&c.el.punch.some(([a,b])=>t>=a&&t<b)?{z0:1.09,z1:1.09}:null};
+function onWord(L,word){const hit=L.w.find(w=>wkey(w.x)===wkey(word)),Tr=Math.max(3,(hit?hit.a:L.a)-.12);return{Tr,len:Math.min(5,Math.max(1.6,L.b+.25-Tr))}}
+function drawScene(L,t){const n=L.find(n=>t>=n.a&&t<n.a+n.d);if(!n)return;const p=t-n.a,m=Math.min(CW,CH),F="'Bricolage Grotesque',sans-serif",E=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3),it=n.items,nb=it.length,al=Math.max(0,Math.min(1,p/.3,(n.d-p)/.3)),tx=(s,x,y,sz,w,c,al2)=>{cx.globalAlpha=al*(al2??1);cx.fillStyle=c;cx.font=(w||800)+" "+sz+"px "+F;cx.fillText(s,x,y,CW*.86)};
+cx.save();cx.globalAlpha=al;const g=cx.createLinearGradient(0,0,0,CH);g.addColorStop(0,"#0b1220");g.addColorStop(1,"#17263f");cx.fillStyle=g;cx.fillRect(0,0,CW,CH);cx.textAlign="center";cx.textBaseline="middle";
+tx(n.t,CW/2,CH*.18,m*.055,800,"#fff");cx.globalAlpha=al;cx.fillStyle="#d4264b";cx.fillRect(CW/2-m*.07*E(p/.5),CH*.235,m*.14*E(p/.5),m*.008);
+if(n.k==="stat"){const v=it[0].v,mm=v.match(/^(\D*)([\d,.]+)(.*)$/);let txt=v;if(mm){const tg=parseFloat(mm[2].replace(/,/g,"")),d=(mm[2].split(".")[1]||"").length;txt=mm[1]+(tg*E(p/1.4)).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})+mm[3]}tx(txt,CW/2,CH*.48,m*.2,800,"#fff");tx(it[0].l,CW/2,CH*.62,m*.05,600,"#cbd5e1",E((p-.5)/.4))}
+else if(n.k==="bars"){const vs=it.map(x=>parseFloat(String(x.v).replace(/[^\d.]/g,""))),mx=Math.max(...vs),bw=Math.min(m*.2,CW*.7/nb/1.4),gp=nb>1?(CW*.8-bw*nb)/(nb-1):0,x0=nb>1?CW*.1:(CW-bw)/2,y=CH*.72;
+it.forEach((x,i)=>{const e=E((p-.3-i*.25)/.8),h=CH*.34*vs[i]/mx*e,bx=x0+i*(bw+gp);cx.globalAlpha=al;cx.fillStyle=vs[i]===mx?"#d4264b":"#38bdf8";cx.fillRect(bx,y-h,bw,h);tx(x.v,bx+bw/2,y-h-m*.04,m*.05,800,"#fff",e);tx(x.l,bx+bw/2,y+m*.045,m*.04,600,"#cbd5e1")})}
+else if(n.k==="timeline"){const x0=CW*.1,x1=CW*.9,y=CH*.5;cx.globalAlpha=al;cx.fillStyle="#334155";cx.fillRect(x0,y-m*.004,(x1-x0)*E(p/(.4+nb*.5)),m*.008);
+it.forEach((x,i)=>{const px=x0+(x1-x0)*(nb>1?i/(nb-1):.5),a=E((p-.3-i*.5)/.35);cx.globalAlpha=al*a;cx.fillStyle="#d4264b";cx.beginPath();cx.arc(px,y,m*.02*a,0,7);cx.fill();tx(x.l,px,y-m*.07,m*.05,800,"#fff",a);tx(x.v,px,y+m*.07,m*.036,600,"#cbd5e1",a)})}
+else if(n.k==="line"){const vs=it.map(x=>parseFloat(String(x.v).replace(/[^\d.]/g,""))),mx=Math.max(...vs)*1.1,x0=CW*.14,x1=CW*.88,yb=CH*.72,ht=CH*.36,q=E((p-.4)/(.6+nb*.35))*(nb-1),P=i=>[x0+(x1-x0)*i/(nb-1),yb-ht*vs[i]/mx];
+cx.globalAlpha=al*E(p/.4);cx.strokeStyle="#334155";cx.lineWidth=m*.003;for(let k=0;k<4;k++){cx.beginPath();cx.moveTo(x0,yb-ht*k/3);cx.lineTo(x1,yb-ht*k/3);cx.stroke()}
+cx.globalAlpha=al;cx.strokeStyle="#38bdf8";cx.lineWidth=m*.009;cx.lineJoin="round";cx.beginPath();cx.moveTo(...P(0));for(let i=1;i<nb;i++){const f=Math.min(1,q-(i-1));if(f<=0)break;const a=P(i-1),b=P(i);cx.lineTo(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f)}cx.stroke();
+it.forEach((x,i)=>{const a=Math.max(0,Math.min(1,q-i+.5)),[px,py]=P(i);cx.globalAlpha=al*a;cx.fillStyle=i===nb-1?"#d4264b":"#38bdf8";cx.beginPath();cx.arc(px,py,m*.014,0,7);cx.fill();tx(x.v,px,py-m*.04,m*.04,800,"#fff",a);tx(x.l,px,yb+m*.045,m*.034,600,"#cbd5e1")})}
+else if(n.k==="donut"){const pc=Math.min(100,parseFloat(String(it[0].v).replace(/[^\d.]/g,""))),e=E((p-.2)/1.2),cx0=CW/2,cy0=CH*.5,R=m*.22;cx.globalAlpha=al;cx.lineWidth=m*.06;cx.strokeStyle="#334155";cx.beginPath();cx.arc(cx0,cy0,R,0,7);cx.stroke();cx.strokeStyle="#d4264b";cx.lineCap="round";cx.beginPath();cx.arc(cx0,cy0,R,-Math.PI/2,-Math.PI/2+Math.PI*2*pc/100*e);cx.stroke();
+tx(Math.round(pc*e)+"%",cx0,cy0,m*.14,800,"#fff");tx(it[0].l,cx0,cy0+R+m*.1,m*.05,600,"#cbd5e1",E((p-.6)/.4))}
+else if(n.k==="steps"){it.forEach((x,i)=>{const a=E((p-.3-i*.5)/.35),y=CH*.32+i*m*.17,bw=CW*.72,bx=CW*.14;cx.globalAlpha=al*a;cx.fillStyle="#1e3354";cx.fillRect(bx+(1-a)*CW*.1,y-m*.05,bw,m*.1);cx.fillStyle="#d4264b";cx.fillRect(bx+(1-a)*CW*.1,y-m*.05,m*.014,m*.1);cx.textAlign="left";tx(i+1+"  "+x.l,bx+m*.04+(1-a)*CW*.1,y,m*.05,700,"#fff",a);cx.textAlign="center";if(i<nb-1){cx.fillStyle="#38bdf8";cx.globalAlpha=al*E((p-.5-i*.5)/.3);cx.beginPath();cx.moveTo(CW/2-m*.02,y+m*.06);cx.lineTo(CW/2+m*.02,y+m*.06);cx.lineTo(CW/2,y+m*.09);cx.fill()}})}
+else if(n.k==="versus"){it.forEach((x,i)=>{const a=E((p-.3-i*.2)/.5),w=CW*.4,bx=i?CW*.54:CW*.06,off=(i?1:-1)*(1-a)*CW*.5;cx.globalAlpha=al*a;cx.fillStyle=i?"#d4264b":"#2563eb";cx.fillRect(bx+off,CH*.32,w,CH*.3);tx(x.l,bx+off+w/2,CH*.42,m*.055,800,"#fff",a);tx(x.v,bx+off+w/2,CH*.52,m*.036,600,"#e2e8f0",a)});const a=E((p-.7)/.3);cx.globalAlpha=al*a;cx.fillStyle="#0b1220";cx.beginPath();cx.arc(CW/2,CH*.47,m*.05*a,0,7);cx.fill();tx("VS",CW/2,CH*.47,m*.04,800,"#fff",a)}
+else if(n.k==="quote"){const ws=it[0].l.split(/\s+/),fs=m*.07,mw=CW*.8;cx.font="800 "+fs+"px "+F;const L=[[]];let cur=0;ws.forEach(w=>{const wd=cx.measureText(w+" ").width;if(cur+wd>mw&&L[L.length-1].length){L.push([]);cur=0}L[L.length-1].push([w,wd]);cur+=wd});const big=ws.reduce((a,b)=>b.length>a.length?b:a,"");let k=0;cx.textAlign="left";
+L.forEach((ln,r)=>{const tw=ln.reduce((a,x)=>a+x[1],0);let px=(CW-tw)/2;const y=CH*.5+(r-(L.length-1)/2)*fs*1.35;ln.forEach(([w,wd])=>{const a=E((p-.3-k*.22)/.3);k++;cx.globalAlpha=al*a;cx.fillStyle=w===big?"#d4264b":"#fff";cx.font="800 "+fs+"px "+F;cx.fillText(w,px,y+(1-a)*fs*.4);px+=wd})})}
+else{cx.textAlign="left";it.forEach((x,i)=>{const a=E((p-.3-i*.5)/.35),y=CH*.36+i*m*.12,px=CW*.12-(1-a)*CW*.1;cx.globalAlpha=al*a;cx.fillStyle="#d4264b";cx.beginPath();cx.arc(px,y,m*.016,0,7);cx.fill();tx(x.l,px+m*.04,y,m*.055,700,"#fff",a)})}
+cx.restore()}
+function drawLT(L,t){const n=L.find(n=>t>=n.a&&t<n.a+n.d);if(!n)return;const p=t-n.a,i=Math.min(1,p/.35),o=Math.min(1,(n.d-p)/.3),e=1-Math.pow(1-i,3),fs=CW*.055,f2=CW*.036,F="'Bricolage Grotesque',sans-serif";
+cx.save();cx.globalAlpha=Math.min(i,o);cx.font="800 "+fs+"px "+F;let w=cx.measureText(n.t).width;if(n.s){cx.font="600 "+f2+"px "+F;w=Math.max(w,cx.measureText(n.s).width)}
+w=Math.min(CW*.8,w);const x=CW*.07-(1-e)*CW*.08,y=CH*.66,h=n.s?fs+f2+CW*.04:fs+CW*.03;
+cx.fillStyle="rgba(10,18,32,.8)";cx.fillRect(x+CW*.014,y,w+CW*.045,h);cx.fillStyle="#d4264b";cx.fillRect(x,y,CW*.014,h*e);
+cx.textAlign="left";cx.textBaseline="top";cx.fillStyle="#fff";cx.font="800 "+fs+"px "+F;cx.fillText(n.t,x+CW*.03,y+CW*.015,CW*.8);
+if(n.s){cx.fillStyle="#cbd5e1";cx.font="600 "+f2+"px "+F;cx.fillText(n.s,x+CW*.03,y+CW*.015+fs+CW*.008,CW*.8)}cx.restore()}
+function numPop(N,t){const n=N.find(n=>t>=n.a&&t<n.a+(n.d||1.4));if(!n)return;const u=Math.min(1,(t-n.a)/.25);cx.save();cx.globalAlpha=u;cx.translate(CW/2,CH*.22);cx.scale(1.4-.4*u,1.4-.4*u);cx.font="800 "+Math.round(CW*.11)+"px 'Bricolage Grotesque',sans-serif";cx.textAlign="center";cx.lineWidth=CW*.012;cx.strokeStyle="rgba(0,0,0,.7)";cx.strokeText(n.s,0,0,CW*.6);cx.fillStyle="#fff";cx.fillText(n.s,0,0,CW*.6);cx.restore()}
+setInterval(()=>{if(!MU||!RAW||!RAW.el.words||RAW.el.paused)return;const t=RAW.el.currentTime,talk=RAW.el.words.some(g=>t>=g.a-.2&&t<=g.b+.2);MU.g.gain.setTargetAtTime(PRM.mus*(talk?.6:1.4),MU.g.context.currentTime,.15)},100);
+function fromScript(W){const none={words:W,used:false},S=(window.SENTS||[]).join(" ").split(/\s+/).filter(Boolean),n=S.length,m=W.length;if(!n||!m||n*m>4e6)return none;
+const key=x=>x.toLowerCase().replace(/[^\p{L}\p{N}]/gu,""),a=S.map(key),b=W.map(w=>key(w.text)),D=Array.from({length:n+1},()=>new Uint16Array(m+1));
+for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)D[i][j]=a[i]&&a[i]===b[j]?D[i+1][j+1]+1:Math.max(D[i+1][j],D[i][j+1]);
+if(D[0][0]<m*.6)return none;const out=W.map(w=>({text:w.text,timestamp:w.timestamp}));let i=0,j=0,pi=0,pj=0;
+const fill=(i2,j2)=>{if(i2-pi===j2-pj)for(let k=0;k<i2-pi;k++)out[pj+k].text=S[pi+k]};
+while(i<n&&j<m){if(a[i]&&a[i]===b[j]){fill(i,j);out[j].text=S[i];pi=++i;pj=++j}else if(D[i+1][j]>=D[i][j+1])i++;else j++}
+return{words:out,used:true}}
+$("wh").onclick=async()=>{const st=t=>$("whs").textContent=t,btn=$("wh");if(!RAW){st("Run Auto-edit first.");return}btn.disabled=true;
+try{st("Reading the sound…");const ac=new AudioContext({sampleRate:16000}),au=await ac.decodeAudioData(await(await fetch(RAW.el.currentSrc||RAW.el.src)).arrayBuffer());ac.close();const pcm=au.getChannelData(0);
+const size=$("whq").value;let gpu=false;try{gpu=!!(navigator.gpu&&await navigator.gpu.requestAdapter())}catch(e){}
+const F={},load=async dev=>{if(asr&&asr.key===size+dev)return;const{pipeline}=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1");
+const run=await pipeline("automatic-speech-recognition","onnx-community/whisper-"+size+"_timestamped",{device:dev,dtype:dev==="webgpu"?{encoder_model:"fp32",decoder_model_merged:"q4"}:"q8",progress_callback:p=>{if(p.status==="progress"&&p.total){F[p.file]=[p.loaded,p.total];const v=Object.values(F),mb=v.reduce((n,x)=>n+x[0],0)/1e6;st("Downloading speech model: "+Math.round(mb)+" MB so far")}}});asr={run,key:size+dev}};
+const hear=async dev=>{await load(dev);st("Listening"+(dev==="webgpu"?" (fast mode)":"")+"… keep this screen open.");return asr.run(pcm,{language:$("whl").value,task:"transcribe",return_timestamps:"word",chunk_length_s:30,stride_length_s:5})};
+const t0=Date.now();let r=null,note="";const gk=FAST?groqKey():"";FAST=false;
+if(gk){try{st("Sending the sound to Groq…");r=await groq(pcm,$("whl").value,gk)}catch(e){note="Online Whisper failed ("+String(e.message||e).slice(0,60)+"), so the phone did it. "}}
+if(!r){if(gpu){try{r=await hear("webgpu");if(!r.chunks?.length)r=null}catch(e){r=null}}if(!r)r=await hear("wasm")}
+const fixed=fromScript(r.chunks||[]),G=groupWords(fixed.words);
+if(!G.length)throw Error("no speech found");RAW.el.words=G;const raw=fixed.words.filter(w=>w.timestamp&&w.text.trim()),lines=[];let q=null;
+for(const w of raw){const x=w.text.trim(),a=w.timestamp[0],b=w.timestamp[1]??a+.4;if(!q||/[.?!۔]$/.test(q.s)||a-q.b>.7||q.w.length>=25){q={a,b,s:x,w:[]};lines.push(q)}else{q.s+=" "+x;q.b=b}q.w.push({x,a})}
+RAW.el.lines=lines;RAW.el.nums=raw.filter(w=>/\p{Nd}/u.test(w.text)).map(w=>({a:w.timestamp[0],s:w.text.trim().replace(/[.,!?]$/,"")}));
+st("AI director is planning from your words…");RAW.el.titles=[];RAW.el.punch=[];let dmsg="";
+try{dmsg=await direct(lines)}catch(e){dmsg="";if(BR.length)await plan()}build();window.dnote=dmsg;if(clips[sel])draw(clips[sel]);st(note+(window.dnote?"AI director used your words. "+window.dnote+" ":"AI director did not answer, so basic timing was used. ")+"Done in "+Math.round((Date.now()-t0)/1000)+" s: "+G.length+" captions."+(fixed.used?" Spelling taken from your script.":"")+" Press Play to check them.")}
+catch(e){st("Whisper failed: "+String(e.message||e).slice(0,120))}btn.disabled=false};
+$("gr").onchange=$("gi").oninput=()=>{if(clips[sel])draw(clips[sel])};
+$("mot").onchange=()=>{if(RAW&&PRM.pl)build()};
+function cutUI(d,c){if(c.type!=="video"||c.out-c.in<1.5)return;let f=+(c.in+(c.out-c.in)*.4).toFixed(2),t=+(f+.4).toFixed(2);
+const w=el("div");w.style.marginTop="12px";const lab=el("div","t","");const upd=()=>lab.textContent="Remove "+f.toFixed(2)+" s to "+t.toFixed(2)+" s of the source";upd();
+const rg=k=>{const r=el("input");r.type="range";r.min=c.in;r.max=c.out;r.step=.05;r.value=k==="f"?f:t;r.setAttribute("aria-label",k==="f"?"Cut start":"Cut end");r.oninput=()=>{const v=+r.value;if(k==="f")f=Math.min(v,t-.1);else t=Math.max(v,f+.1);r.value=k==="f"?f:t;upd();c.el.currentTime=k==="f"?f:t;setTimeout(()=>draw(c),120)};return r};
+const b=el("button","mini","Remove this part");b.style.marginTop="8px";
+b.onclick=()=>{const i=clips.indexOf(c),sh=t-c.in,P=[];if(f-c.in>=.3)P.push({...c,id:++uid,out:f,ovs:(c.ovs||[]).filter(o=>o[1]<=f-c.in)});
+if(c.out-t>=.3)P.push({...c,id:++uid,in:t,cap:"",ovs:(c.ovs||[]).filter(o=>o[0]>=sh).map(o=>{const n=o.slice();n[0]-=sh;n[1]-=sh;return n})});
+if(RAW&&c.el===RAW.el)MC.push([f,t]);clips.splice(i,1,...P);sel=-1;render();say("Removed "+(t-f).toFixed(2)+" s. Press Play to check the cut.")};
+w.append(el("b","","Fix a repeated word or mistake"),lab,rg("f"),rg("t"),b);d.append(w)}
+
+let MC=[];
+async function fixOf(c){const bm=await createImageBitmap(await frameOf(c)),k=document.createElement("canvas");k.width=64;k.height=36;const g=k.getContext("2d");g.drawImage(bm,0,0,64,36);const d=g.getImageData(0,0,64,36).data,Y=[];let sat=0;
+for(let i=0;i<d.length;i+=4){const r=d[i],gr=d[i+1],b=d[i+2],mx=Math.max(r,gr,b);Y.push(.21*r+.72*gr+.07*b);sat+=mx?(mx-Math.min(r,gr,b))/mx:0}
+Y.sort((a,b)=>a-b);const n=Y.length,mean=Y.reduce((a,b)=>a+b)/n,span=Y[n*.95|0]-Y[n*.05|0],cl=(v,a,b)=>+Math.min(b,Math.max(a,v)).toFixed(3);
+c.el.fix={b:cl(1+(115-mean)/400,.9,1.18),c:cl(1+(170-span)/600,.96,1.14),s:cl(1+(.32-sat/n)*.4,.93,1.1)}}
+const shots=()=>(RAW?[{type:"video",el:RAW.el,dur:RAW.dur,name:"speaker"}]:[]).concat(BR);
+const redraw=()=>{if(clips[Math.max(0,sel)])draw(clips[Math.max(0,sel)])};
+const clearLook=()=>shots().forEach(x=>{delete x.el.fix;delete x.el.anim});
+$("nolk").onclick=()=>{clearLook();$("gr").value="none";redraw();$("lkst").textContent="Style removed."};
+$("mot").addEventListener("change",()=>{BR.forEach(x=>delete x.el.anim);redraw()});
+$("ailk").onclick=async()=>{const st=t=>$("lkst").textContent=t;if(!RAW){st("Run Auto-edit first.");return}$("ailk").disabled=true;
+try{st("Checking brightness and colour…");const list=shots().slice(0,13);for(const x of list)await fixOf(x);let r=null;
+if(sampleOK){try{const lim=await sample.limits(),o={modelTier:"complex"};if(lim.images){const ims=[];for(const x of list)ims.push(await frameOf(x));o.images=ims}st("AI is choosing the look…");
+r=await sample.json("You are a film colourist and motion designer. Genre: "+(genre||"Documentary")+". Script: "+(window.SENTS||[]).join(" ").slice(0,3000)+". Shot 0 is the speaker; shots 1 onward are B-roll"+(o.images?", images in this order":"")+": "+list.map((x,i)=>i+"="+(x.name||"")).join(", ")+". Choose ONE restrained grade for the whole video that suits genre and mood and keeps skin natural. For each B-roll choose in (fade, slide, zoom, pop, rise, cut) and out (fade, slide, zoom, shrink, drop, cut) to suit what it shows and the script; serious moments use fade, lists or energy may move more. Reply only JSON: {\"grade\":\"none|natural|cine|warm|cool|vivid|faded|bw\",\"strength\":0-100,\"reason\":\"one short sentence\",\"shots\":[{\"i\":1,\"in\":\"fade\",\"out\":\"fade\"}]}",o)}catch(e){}}
+if(r&&r.grade){if([...$("gr").options].some(o=>o.value===r.grade))$("gr").value=r.grade;$("gi").value=Math.min(85,Math.max(0,+r.strength||60));
+(r.shots||[]).forEach(h=>{const x=list[h.i];if(x&&h.i>0)x.el.anim={in:h.in,out:h.out}});st("Done: "+$("gr").selectedOptions[0].text+". "+String(r.reason||"").slice(0,150)+" Press Play to check.")}
+else st("Colour was corrected, but the AI did not answer, so grade and animation are unchanged.");redraw()}
+catch(e){st("Couldn’t read the shots. Run Auto-edit again, then retry.")}$("ailk").disabled=false};
+function segs(gap){const s=segs0(gap);if(!MC.length)return s;let o=s;MC.forEach(([f,t])=>{const n=[];o.forEach(([a,b])=>{if(t<=a||f>=b){n.push([a,b]);return}if(f-a>=.3)n.push([a,f]);if(b-t>=.3)n.push([t,b])});o=n});return o.length?o:s}
+const oldRv=$("rv").onclick;
+$("rv").onclick=async()=>{if(!RAW){say("Run Auto-edit first.");return}const txt=$("rvt").value.trim();if(!txt)return;let ch=null;
+if(sampleOK){try{say("Understanding your request…");ch=await sample.json("You control a video editor. Current settings: "+JSON.stringify({gap:PRM.gap,len:PRM.len,tr:PRM.tr,z:PRM.z,sfx:PRM.sfx,mus:PRM.mus,hook:PRM.hook,broll:PRM.on,grade:$("gr").value,gradeStrength:+$("gi").value,motion:$("mot").value})+". Allowed keys and ranges: gap 0.2 to 1.2 (pause length that gets trimmed), len 1.5 to 8 (B-roll seconds), z 0 to 0.2 (zoom amount), mus 0 to 0.4, hook 1 to 4, broll true or false, tr dissolve or cut, sfx true or false, grade none|natural|cine|warm|cool|vivid|faded|bw, gradeStrength 0 to 100, motion auto|fade|slide|scalein|scaleout|pop|push|pull|cut. The user says: \""+txt.slice(0,300)+"\". Reply only with JSON containing just the keys to change, plus \"reply\" with one short sentence saying what you changed. If the request cannot be done with these keys, return only {\"reply\":\"...\"} explaining.")}catch(e){}}
+if(ch&&typeof ch==="object"&&!Array.isArray(ch)){const n=(v,a,b)=>Math.min(b,Math.max(a,+v)),ok=(id,v)=>[...$(id).options].some(o=>o.value===v);let hit=false;
+if(ch.gap!=null){PRM.gap=n(ch.gap,.2,1.2);hit=true}if(ch.len!=null){PRM.len=n(ch.len,1.5,8);hit=true}if(ch.z!=null){PRM.z=n(ch.z,0,.2);hit=true}if(ch.mus!=null){PRM.mus=n(ch.mus,0,.4);hit=true}if(ch.hook!=null){PRM.hook=n(ch.hook,1,4);hit=true}
+if(typeof ch.broll==="boolean"){PRM.on=ch.broll;hit=true}if(ch.tr==="dissolve"||ch.tr==="cut"){PRM.tr=ch.tr;hit=true}if(typeof ch.sfx==="boolean"){PRM.sfx=ch.sfx;hit=true}
+if(ch.motion)BR.forEach(x=>delete x.el.anim);if(ch.grade&&ok("gr",ch.grade)){$("gr").value=ch.grade;hit=true}if(ch.gradeStrength!=null){$("gi").value=n(ch.gradeStrength,0,100);hit=true}if(ch.motion&&ok("mot",ch.motion)){$("mot").value=ch.motion;hit=true}
+if(hit){build();say(String(ch.reply||"Updated.").slice(0,200))}else say(String(ch.reply||"I couldn’t do that with the current controls.").slice(0,200));return}
+oldRv()};
+(async()=>{const a=$("aist");try{const s=await claude.use("sample");if(!s){a.textContent="AI: not available in this view. Keyword phrases still work.";return}const l=await s.limits();a.textContent="AI: connected. Typed requests work. Picture matching for B-roll: "+(l&&l.images?"available.":"not available, so B-roll goes at natural pauses.")}catch(e){a.textContent="AI: not available. Keyword phrases still work."}})();
+function focOff(m,w,h,sc,px,py,cover){if(!cover||m.fx==null)return[0,0];const sx=Math.max(0,(w*sc-CW)/2-Math.abs(px)),sy=Math.max(0,(h*sc-CH)/2-Math.abs(py)),dx=CW*((m.tx==null?.5:m.tx)-.5)+(.5-m.fx)*w*sc,dy=CH*((m.ty==null?.5:m.ty)-.5)+(.5-m.fy)*h*sc;return[Math.max(-sx,Math.min(sx,dx)),Math.max(-sy,Math.min(sy,dy))]}
+function applyRatio(){const v=$("ratio").value,R=RAW&&RAW.el&&RAW.el.videoWidth?RAW.el:null,por=R?R.videoHeight>R.videoWidth:false,S={"auto":por?[720,1280]:[1280,720],"16:9":[1280,720],"9:16":[720,1280],"4:5":[720,900],"1:1":[720,720]}[v]||[1280,720];RF=v!=="auto";CW=S[0];CH=S[1];cv.width=CW;cv.height=CH;cv.style.aspectRatio=CW+"/"+CH;cv.style.maxHeight="72vh";cv.style.maxWidth="100%";cv.style.width=CH>CW*.99?"auto":"100%";cv.style.margin="0 auto";VG=null;ratSt()}
+function ratSt(){const e=$("ratst");if(!e)return;let t="Shape: "+$("ratio").value+" ("+CW+"x"+CH+").";const R=RAW&&RAW.el?RAW.el:null;if(R&&R.fsrc)t+=" Speaker focus: "+({face:"face found",AI:"AI guess",default:"default guess"}[R.fsrc]||"")+".";if(BR&&BR.length){const n=BR.filter(b=>b.el&&b.el.fx!=null).length;if(n)t+=" B-roll focus set for "+n+" of "+BR.length+" clips."}e.textContent=t}
+const fv=v=>{const n=parseFloat(v);return n>=0&&n<=1?n:null};
+function FOC(d,sb){try{const nb=Math.min(BR.length,12);d.clips=(d.clips||[]).filter(c=>+c.i>=0&&+c.i<nb);d.clips.forEach(c=>{const b=BR[+c.i],x=fv(c.fx),y=fv(c.fy);if(b&&b.el&&x!=null&&y!=null){b.el.fx=x;b.el.fy=y}});const s=d.speaker,R=RAW.el;if(sb&&s&&R.fsrc!=="face"){const x=fv(s.fx),y=fv(s.fy);if(x!=null&&y!=null){R.fx=x;R.fy=y;R.fsrc="AI"}}ratSt();redraw()}catch(e){}}
+async function frameFull(c,Z=512){const m=c.el,v=c.type==="video",tg=v?Math.min(1,c.dur/2):0;if(v&&Math.abs(m.currentTime-tg)>.02){await new Promise(r=>{const t=setTimeout(r,3000);m.onseeked=()=>{clearTimeout(t);r()};m.currentTime=tg})}
+const w=v?m.videoWidth:m.naturalWidth,h=v?m.videoHeight:m.naturalHeight,s=Z/Math.max(w,h),k=document.createElement("canvas");k.width=Math.max(2,Math.round(w*s));k.height=Math.max(2,Math.round(h*s));k.getContext("2d").drawImage(m,0,0,k.width,k.height);return new Promise(r=>k.toBlob(r,"image/jpeg",.8))}
+async function spkFocus(){const R=RAW.el;R.fx=.5;R.fy=.33;R.tx=.5;R.ty=.4;R.fsrc="default";R.sblob=null;
+try{if(!RAW.url)throw 0;const v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=RAW.url;await new Promise((ok,no)=>{v.onloadedmetadata=ok;v.onerror=no;setTimeout(no,8000)});
+const W=v.videoWidth,H=v.videoHeight,s=480/Math.max(W,H),k=document.createElement("canvas");k.width=Math.max(2,Math.round(W*s));k.height=Math.max(2,Math.round(H*s));const g=k.getContext("2d"),FD=window.FaceDetector?new window.FaceDetector({fastMode:true,maxDetectedFaces:3}):null,xs=[],ys=[];let mid=null;
+for(const q of [.2,.45,.7]){await new Promise(r=>{const t=setTimeout(r,3000);v.onseeked=()=>{clearTimeout(t);r()};v.currentTime=Math.max(.05,Math.min(v.duration-.1,v.duration*q))});g.drawImage(v,0,0,k.width,k.height);if(q===.45)mid=await new Promise(r=>k.toBlob(r,"image/jpeg",.8));
+if(FD){try{const f=await FD.detect(k);if(f.length){const b=f.map(x=>x.boundingBox).sort((a,b)=>b.width*b.height-a.width*a.height)[0];xs.push((b.x+b.width/2)/k.width);ys.push((b.y+b.height/2)/k.height)}}catch(e){}}}
+v.removeAttribute("src");v.load();R.sblob=mid;
+if(xs.length){const md=a=>[...a].sort((p,q)=>p-q)[Math.floor(a.length/2)];R.fx=md(xs);R.fy=md(ys);R.fsrc="face"}}catch(e){}
+ratSt()}
+let lastRatio="auto";$("ratio").onchange=()=>{if(playing){say("Press Stop first, then change the shape.");$("ratio").value=lastRatio;return}lastRatio=$("ratio").value;applyRatio();redraw()};
+
+const STOPW=new Set(["a","an","the","another","and","but","so","then","of","to","in","on","at","for","with","this","that","these","those","some","just","also","very","its","their","his","her","our","your","my","is","was","were","are","it","as","or"]);
+function RBK(d){const E="6. Emotion comes first (editor Walter Murch ranks emotion above story, rhythm and everything else): keep the face on screen for confessions, jokes, admissions, personal feelings and the final payoff line; use pictures for facts, names, numbers and set-up. 7. A picture starts when its word is spoken and ends where the thought ends, on a breath or last word, never mid-phrase; one idea per picture; if a clip only loosely fits, use it for a reflective pause instead of forcing it onto a literal word.";
+if(d>0&&d<=75)return"EDITING RULEBOOK for this SHORT video (viewers scroll fast): 1. Hook: the first 3 seconds decide whether people stay, so put the strongest, most surprising picture on the first concrete noun, name or number inside seconds 1 to 3. 2. Pattern interrupt: the viewer drifts if the screen stays the same longer than about 4 to 5 seconds, so refresh it (picture, title or scene) at least that often, and vary the in and out styles and the picture lengths. 3. Escalate: quick pictures early, and let the biggest visual or motion scene land at the turning point or reveal, not on the set-up. 4. Ending: do not cover the last sentence; leave the final second on the face or the payoff. 5. Clarity beats decoration: every picture must make the line easier to grasp. "+E+"\n";
+return"EDITING RULEBOOK for this LONGER video (viewers stay for the story): 1. Hook: open the first 10 to 15 seconds with a strong picture or title, then let the pace settle. 2. Rhythm: refresh the screen about every 6 to 10 seconds, and let the face breathe between pictures; explanations may hold a picture 4 to 8 seconds. 3. Structure: when a new topic or chapter starts, change the look of the pictures and add a title or lower third at the first mention of a person, company or place. 4. Use motion scenes for numbers, comparisons, lists and timelines, not for opinions. 5. Build to the reveal or payoff, then leave the face and voice alone for the final line. "+E+"\n"}
+})();</script>
+<script>const T=[["t1","p1"],["t2","p2"]];T.forEach(([bt,p])=>document.getElementById(bt).onclick=()=>{T.forEach(([b2,p2])=>{document.getElementById(b2).classList.toggle("on",b2===bt);document.getElementById(p2).hidden=p2!==p});if(bt==="t2"&&window.studioShow)studioShow();window.scrollTo(0,0)});</script></body></html>
